@@ -49,7 +49,11 @@ def summary(replies: list[Reply]) -> dict[str, Any]:
     return {
         "models": model_of.value_counts().sort_index().to_dict(),
         "shifts": len(replies),
-        "headline": {name: asdict(value) for name, value in headline(scores).items()},
+        "headline": {
+            # Rounded so that the file is identical on every machine that rebuilds it.
+            name: {key: round(number, 4) for key, number in asdict(value).items()}
+            for name, value in headline(scores).items()
+        },
         "by_model": rounded(
             lifts(scores, by=["model", "team"]).groupby("model").mean().reset_index()
         ),
