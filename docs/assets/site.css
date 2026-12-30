@@ -1,0 +1,153 @@
+/* Palette shared with experimentation-lab and with the matplotlib charts. */
+:root {
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --soft: #52514e;
+  --rule: #e1e0d9;
+  --edge: #c3c2b7;
+  --control: #cf3b3a;
+  --upgrade: #1f66bd;
+  --truth: #6b6a65;
+  --paper: #fff8e6;
+  --paper-rule: #eadcb8;
+  --pencil: #5f4a14;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: clip;
+}
+
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+
+.hero { padding: 4.5rem 0 2.25rem; }
+.hero h1 {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 7vw, 4.75rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+.deck { max-width: 34rem; margin-top: 1.4rem; color: var(--soft); font-size: 1.2rem; }
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--edge);
+}
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible, select:focus-visible, .notebooks:focus-visible { outline: 3px solid var(--upgrade); outline-offset: 2px; }
+button[aria-pressed="true"], .play { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.days, .switch { display: flex; }
+.days button, .switch button { border-radius: 0; margin-left: -1px; }
+.days button:first-child, .switch button:first-child { border-radius: 0.5rem 0 0 0.5rem; margin-left: 0; }
+.days button:last-child, .switch button:last-child { border-radius: 0 0.5rem 0.5rem 0; }
+.team { display: flex; align-items: center; gap: 0.6rem; color: var(--soft); font-size: 0.95rem; }
+.team select { min-height: 2.75rem; padding: 0 0.6rem; border: 1px solid var(--edge); border-radius: 0.5rem; background: var(--surface); color: var(--ink); font: inherit; }
+
+/* The desk */
+.desk { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 1.5rem; align-items: start; margin-top: 1rem; }
+.agent h2 { font-size: 1rem; font-weight: 650; }
+.agent.old h2 { color: var(--control); }
+.agent.new h2 { color: var(--upgrade); }
+.score { color: var(--soft); font-size: 0.95rem; }
+.score b { margin-right: 0.15rem; color: var(--ink); font-size: 2.6rem; letter-spacing: -0.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.mail { padding: 0; list-style: none; margin-top: 0.5rem; }
+.mail li {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.mail li::before { content: "\00d7"; color: var(--control); font-weight: 700; }
+.mail li small { display: block; color: var(--soft); font-size: 0.8rem; }
+.mail li.right { color: var(--ink); }
+.mail li.right::before { content: "\2713"; color: var(--upgrade); }
+.mail li.learned { background: linear-gradient(90deg, var(--paper), transparent); }
+.mail li.learned::before { color: var(--pencil); }
+
+.notebooks { display: grid; gap: 1rem; border-radius: 0.5rem; }
+.notebook {
+  height: 34rem;
+  overflow-y: auto;
+  padding: 0.85rem 1.1rem 1rem 2.4rem;
+  border: 1px solid var(--paper-rule);
+  border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
+  background:
+    linear-gradient(90deg, transparent 1.7rem, #e9b8a8 1.7rem, #e9b8a8 calc(1.7rem + 1px), transparent calc(1.7rem + 1px)),
+    var(--paper);
+  box-shadow: 0 1px 0 var(--paper-rule), 0 0.6rem 1.4rem rgb(80 60 10 / 0.08);
+  color: var(--pencil);
+  font: 1rem/1.45 Georgia, "Times New Roman", serif;
+}
+.notebooks.two .notebook { height: 16.5rem; }
+.notebook h3 { margin-top: 0.75rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--paper-rule); font: 650 0.85rem/1.5 system-ui, sans-serif; }
+.notebook h3:first-child { margin-top: 0; }
+.notebook ul { padding: 0; list-style: none; }
+.notebook li { padding: 0.45rem 0; border-bottom: 1px solid var(--paper-rule); overflow-wrap: anywhere; animation: write 0.5s ease-out both; }
+.notebook .by { display: block; font: 600 0.75rem/1.5 system-ui, sans-serif; }
+.notebook .by.new { color: var(--upgrade); }
+.notebook .by.old { color: var(--control); }
+.notebook mark { background: #ffe08a; color: inherit; }
+.notebook .empty { opacity: 0.7; border: 0; }
+@keyframes write { from { opacity: 0; transform: translateY(-0.4rem); } to { opacity: 1; transform: none; } }
+
+/* What the test reports */
+.verdict { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1.5rem; align-items: end; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--edge); }
+.verdict p { display: flex; flex-direction: column; color: var(--soft); font-size: 0.95rem; line-height: 1.4; }
+.verdict b { font-size: clamp(2rem, 4vw, 2.9rem); letter-spacing: -0.035em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.says b { color: var(--control); }
+.says.fixed b { color: var(--upgrade); }
+.truth b { color: var(--truth); }
+.verdict svg { width: 100%; display: block; }
+.verdict text { fill: var(--soft); font: 13px system-ui, sans-serif; }
+.fine { max-width: 44rem; margin-top: 1.25rem; color: var(--soft); font-size: 0.9rem; }
+
+/* Article part */
+.prose { padding-top: 4rem; }
+.prose h2 { max-width: 24ch; margin: 3rem 0 0.75rem; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.15; }
+.prose p { max-width: 40rem; margin: 1rem 0; }
+.prose figure { margin: 1.75rem 0; }
+.prose img { width: 100%; max-width: 46rem; display: block; }
+.prose figcaption { max-width: 40rem; color: var(--soft); font-size: 0.92rem; }
+a { color: var(--upgrade); }
+
+footer { margin-top: 5rem; padding: 1.5rem 0 3rem; border-top: 1px solid var(--rule); color: var(--soft); font-size: 0.9rem; }
+
+@media (max-width: 52rem) {
+  .hero { padding-top: 2.75rem; }
+  .desk { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .notebooks { grid-column: 1 / -1; grid-row: 1; }
+  .notebook { height: 24rem; }
+  .notebooks.two .notebook { height: 15rem; }
+  .verdict { grid-template-columns: 1fr 1fr; }
+  .verdict svg { grid-column: 1 / -1; }
+  .mail li { grid-template-columns: 1.2rem 1fr; font-size: 0.86rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

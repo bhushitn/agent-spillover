@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it."
+title: "Agent Spillover"
+abstract: >-
+  What happens to an A/B test when the AI agents in both groups share a memory.
+  Real agents work the same week in four parallel worlds, so the error of each
+  test design can be measured against the effect of a full launch.
+authors:
+  - family-names: Nema
+    given-names: Bhushit
+license: MIT
+version: 0.1.0

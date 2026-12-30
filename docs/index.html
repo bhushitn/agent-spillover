@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The control group read the notes</title>
+<meta name="description" content="What happens to an A/B test when the AI agents in both groups share a notebook.">
+<meta name="claude:search" content="An interactive explainer on testing AI agents that share memory. Step through a four-day week and watch notes from upgraded agents reach the control group until the test sees nothing.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>The control group read the notes</h1>
+    <p class="deck">Half of your agents get an upgrade. The other half are there for comparison. Everyone writes in the same notebook. Step through the week and watch the comparison disappear.</p>
+  </div>
+</header>
+
+<main>
+  <section class="wrap stage" aria-label="A four-day test, step by step">
+    <div class="controls">
+      <div class="days" role="group" aria-label="Day"></div>
+      <button class="play" type="button">Play the week</button>
+      <div class="switch" role="group" aria-label="Notebooks">
+        <button type="button" data-world="ab_shared">One notebook</button>
+        <button type="button" data-world="ab_split">One each</button>
+      </div>
+      <label class="team">Team <select></select></label>
+    </div>
+
+    <div class="desk">
+      <article class="agent old">
+        <h2>Without the directory</h2>
+        <p class="score"><b></b> of 9 right</p>
+        <ul class="mail"></ul>
+      </article>
+      <div class="notebooks" tabindex="0" aria-label="What the agents wrote"></div>
+      <article class="agent new">
+        <h2>With the directory</h2>
+        <p class="score"><b></b> of 9 right</p>
+        <ul class="mail"></ul>
+      </article>
+    </div>
+
+    <div class="verdict">
+      <p class="says"><span>Average of six teams: the test says the upgrade adds</span><b></b></p>
+      <p class="truth"><span>Giving it to everyone really adds</span><b></b></p>
+      <svg viewBox="0 0 560 210" role="img" aria-label="Measured lift by day against the effect of a launch"></svg>
+    </div>
+  </section>
+
+  <section class="wrap prose" id="results" hidden></section>
+</main>
+
+<footer>
+  <div class="wrap">Bhushit Nema. Fictional shop, real question. Personal project, not affiliated with any employer.</div>
+</footer>
+<script src="assets/data/replay.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

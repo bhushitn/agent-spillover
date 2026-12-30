@@ -22,6 +22,10 @@ def test_reads_every_directory_line(rule):
             "tent poles -> Juniper; feathers -> Redwood",
             {"broken_pole": "Juniper", "leaking_down": "Redwood"},
         ),
+        (
+            "Per directory: Mill Street=peeling Cedar soles; Almanac=dead Beacon lamps",
+            {"peeling_sole": "Mill Street", "dead_headlamp": "Almanac"},
+        ),
         ("Be kind to customers.", {}),
         ("Ask Harrow when unsure.", {}),
     ],

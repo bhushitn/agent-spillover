@@ -20,7 +20,7 @@ from spillover.analysis import (
     score_table,
 )
 from spillover.design import Arm, Plan, World, make_plan
-from spillover.runner import Reply
+from spillover.runner import Reply, answers_for
 
 
 def plans_in(replies: Iterable[Reply]) -> list[Plan]:
@@ -69,6 +69,35 @@ def summary(replies: list[Reply]) -> dict[str, Any]:
     }
 
 
+def replay(plans: list[Plan], replies: list[Reply]) -> list[dict[str, Any]]:
+    """Both A/B tests of every team, day by day, in the agents' own words. Feeds the web page."""
+    model_of = {reply.shift_id: reply.model for reply in replies}
+    return [
+        {
+            "team": shift.team,
+            "model": model_of[shift.shift_id],
+            "world": str(shift.world),
+            "day": shift.day,
+            "arm": str(shift.arm),
+            "routed": [
+                {
+                    "rule": ticket.rule_key,
+                    "text": ticket.text,
+                    "to": answer.decisions[ticket.ticket_id],
+                    "right": answer.decisions[ticket.ticket_id] == ticket.answer,
+                }
+                for ticket in shift.tickets
+            ],
+            "notes": list(answer.notes),
+        }
+        for plan in plans
+        for answers in [answers_for(plan, replies)]
+        for shift in plan.shifts
+        if shift.world in (World.AB_SHARED, World.AB_SPLIT)
+        for answer in [answers[shift.shift_id]]
+    ]
+
+
 def scores_per_group(scores: pd.DataFrame) -> pd.Series:
     """How many shifts each model and version worked."""
     shifts = scores.drop_duplicates(["team", "world", "day", "desk"])
@@ -81,5 +110,11 @@ def write_report(replies: list[Reply], out: Path) -> dict[str, Any]:
     (out / "data").mkdir(parents=True, exist_ok=True)
     text = json.dumps(results, indent=1, ensure_ascii=False)
     (out / "data" / "pilot.json").write_text(text + "\n", encoding="utf-8")
+    # A script file rather than JSON, so the page also opens straight from disk.
+    week = json.dumps(
+        {"daily": results["by_day"], "shifts": replay(plans_in(replies), replies)},
+        ensure_ascii=False,
+    )
+    (out / "data" / "replay.js").write_text(f"const REPLAY = {week};\n", encoding="utf-8")
     figures.draw_all(results, out / "figures")
     return results

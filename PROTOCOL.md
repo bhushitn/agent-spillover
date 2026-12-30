@@ -38,3 +38,7 @@ A prediction that fails gets reported as failed. A reply that cannot be parsed i
 ## What the pilot cannot tell us
 
 The calls go through a page on claude.ai, which adds its own fixed framing around each prompt. We cannot see that framing. Beyond that: one made-up job, one kind of upgrade, one memory design and two models from one company. It is sized to find a large effect and to price the full study.
+
+## Changes after the first replies
+
+- **30 December 2026, after day 3.** The note reader missed a way of writing that we had not thought of. One agent wrote "Per directory: Mill Street=peeling Cedar soles", and the reader paired each team with the wrong words. We fixed the reader and added that line to the tests. Predictions 1 to 3 do not use it. For prediction 4 we report both versions.

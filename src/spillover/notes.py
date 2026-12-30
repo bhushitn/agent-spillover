@@ -14,21 +14,21 @@ TEAM_BY_LOWER = {team.lower(): team for team in TEAMS}
 def routes_in(line: str) -> dict[str, str]:
     """The routes a note states, as ``{message type: team}``, whether they are right or wrong.
 
-    One line can hold several routes. Each team name is paired with the words next to it: the words
-    before it when the line reads "tent poles: Juniper", the words after it when the line opens with
-    a team, as in "Juniper: tent poles".
+    One line can hold several routes, so each team name is paired with the words next to it. Those
+    are the words after it in "Juniper: tent poles" and "Juniper=tent poles", and the words before
+    it in every other line, as in "tent poles go to Juniper".
 
     Examples
     --------
     >>> routes_in("Cedar soles to Mill Street; dead Beacon lamps to Almanac")
     {'peeling_sole': 'Mill Street', 'dead_headlamp': 'Almanac'}
-    >>> routes_in("Juniper: broken tent poles. Redwood: feathers")
+    >>> routes_in("Per directory: Juniper=broken poles; Redwood=feathers")
     {'broken_pole': 'Juniper', 'leaking_down': 'Redwood'}
     """
     mentions = list(TEAM_PATTERN.finditer(line))
     if not mentions:
         return {}
-    team_first = not re.search(r"\w", line[: mentions[0].start()])
+    team_first = re.match(r"\s*[=:]", line[mentions[0].end() :]) is not None
     starts = [mention.start() for mention in mentions]
     ends = [mention.end() for mention in mentions]
     if team_first:
