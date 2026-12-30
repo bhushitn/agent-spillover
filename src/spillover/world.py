@@ -40,6 +40,8 @@ class Rule:
         The right team.
     directory_line
         How the internal directory puts it.
+    cue
+        Pattern that recognises this message type when an agent writes about it in a note.
     messages
         Three ways a customer might describe the problem.
     obvious
@@ -49,6 +51,7 @@ class Rule:
     key: str
     team: str
     directory_line: str
+    cue: str
     messages: tuple[str, str, str]
     obvious: bool = False
 
@@ -58,6 +61,7 @@ RULES: tuple[Rule, ...] = (
         key="peeling_sole",
         team="Mill Street",
         directory_line="Cedar boots with a peeling sole go to Mill Street, who reglue them.",
+        cue=r"\bsoles?\b|\bboots?\b|\bcedar\b",
         messages=(
             "The sole on my left Cedar boot is coming away at the toe after three hikes.",
             "Both of my Cedar boots are peeling where the rubber meets the leather.",
@@ -68,6 +72,7 @@ RULES: tuple[Rule, ...] = (
         key="broken_pole",
         team="Juniper",
         directory_line="Ridgeline tents with a broken pole go to Juniper, who keep the spares.",
+        cue=r"\bpoles?\b|\btents?\b|\bridgeline\b",
         messages=(
             "One pole on my Ridgeline tent snapped in the wind last night.",
             "A pole section on the Ridgeline is bent so badly that it will not slide in.",
@@ -78,6 +83,7 @@ RULES: tuple[Rule, ...] = (
         key="dead_headlamp",
         team="Almanac",
         directory_line="Beacon headlamps that will not turn on go to Almanac, who know the reset.",
+        cue=r"\b(head)?lamps?\b|\bbeacon\b",
         messages=(
             "My Beacon headlamp is completely dead. It was working fine on Sunday.",
             "The Beacon headlamp will not charge with any cable I own.",
@@ -88,6 +94,7 @@ RULES: tuple[Rule, ...] = (
         key="freight_damage",
         team="Foxglove",
         directory_line="Kayaks and paddles damaged on arrival go to Foxglove, who file the claim.",
+        cue=r"\bkayaks?\b|\bpaddles?\b|\bfreight\b",
         messages=(
             "The kayak arrived today with a crack near the seat.",
             "My new paddle was delivered with a split blade. The box was crushed.",
@@ -98,6 +105,7 @@ RULES: tuple[Rule, ...] = (
         key="late_parcel",
         team="Northlight",
         directory_line="Complaints about a late parcel go to Northlight, who can credit $15.",
+        cue=r"\blate\b|\bdelay",
         messages=(
             "My order turned up eleven days late. I am keeping it, but that is not good enough.",
             "The parcel took almost three weeks. The gloves are fine, the wait was not.",
@@ -108,6 +116,7 @@ RULES: tuple[Rule, ...] = (
         key="leaking_down",
         team="Redwood",
         directory_line="Down jackets losing feathers go to Redwood, who handle that supplier.",
+        cue=r"\bfeathers?\b|\bdown\b",
         messages=(
             "Little feathers keep poking out of my down jacket. My car looks like a henhouse.",
             "The down jacket is losing feathers from the shoulder seam.",
@@ -118,6 +127,7 @@ RULES: tuple[Rule, ...] = (
         key="used_rope",
         team="Bellwether",
         directory_line="Climbing ropes sent back after use go to Bellwether, who inspect them.",
+        cue=r"\bropes?\b",
         messages=(
             "I used the climbing rope twice and it is too stiff for me. How do I send it back?",
             "The rope is thinner than I expected. I climbed on it once. Can I return it?",
@@ -128,6 +138,7 @@ RULES: tuple[Rule, ...] = (
         key="money_back",
         team="Refunds",
         directory_line="Unused items that the customer wants to return for money go to Refunds.",
+        cue=r"\brefunds?\b|\bmoney\b|\bunused\b|\bunworn\b",
         messages=(
             "The trousers are one size too small. Never worn, tags on. I want my money back.",
             "I ordered the wrong base layer and have not opened it. Please refund me.",
@@ -139,6 +150,7 @@ RULES: tuple[Rule, ...] = (
         key="gas_smell",
         team="Safety",
         directory_line="Any stove that smells of gas or flares up goes to Safety.",
+        cue=r"\bstoves?\b|\bgas\b",
         messages=(
             "My camping stove smells of gas even when it is switched off.",
             "The stove flared up and singed my sleeve this morning.",

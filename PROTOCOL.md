@@ -31,6 +31,7 @@ The team is the unit. Intervals use the t distribution over six teams. The p val
 1. The A/B test with a shared notebook understates the launch effect.
 2. The A/B test with separate notebooks lands within 10 points of the launch effect.
 3. With a shared notebook, the lift is smaller on day 4 than on day 1.
+4. The notebook alone tells you how wrong the test is. Take the share of the seven hidden routes that the shared notebook states correctly that morning (`notes.share_given_away`). Predicted lift for the day is the launch effect of that day times one minus that share. Averaged over teams, the prediction lands within 10 points of the measured lift on each day from 2 to 4.
 
 A prediction that fails gets reported as failed. A reply that cannot be parsed is asked for once more, and if it fails again its shift is reported as missing.
 
