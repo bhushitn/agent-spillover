@@ -9,7 +9,7 @@ from pathlib import Path
 from spillover.backends import AnthropicBackend, Backend, ScriptedClerk, ScriptedRouter
 from spillover.report import write_report
 from spillover.runner import load_replies, run_plan, save_replies
-from spillover.studies import STUDY_1, Study, study_2
+from spillover.studies import LEVEL, STUDY_1, Study, study_2
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     for command in (simulate, live, report):
         command.add_argument("--study", type=int, choices=(1, 2), required=True)
-        command.add_argument("--level", type=int, default=1, help="Study 2: difficulty, 0 to 3")
+        command.add_argument("--level", type=int, default=LEVEL, help="Study 2: difficulty, 0 to 3")
         command.add_argument("--log", type=Path, required=True, help="JSON Lines file of replies")
     for command in (simulate, live):
         command.add_argument("--teams", type=int, nargs="+", help="default: all teams of the study")

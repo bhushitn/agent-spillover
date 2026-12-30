@@ -60,9 +60,12 @@ STUDY_1 = Study(
     model_for=lambda shift: HAIKU if shift.team <= 3 else SONNET,
 )
 
+# Picked by the rule in ``difficulty`` from the second check: a habit depends on two facts.
+LEVEL = 1
 
-def study_2(level: int) -> Study:
-    """Study 2 at one level of difficulty. A check picks the level before any team is run."""
+
+def study_2(level: int = LEVEL) -> Study:
+    """Study 2, by default at the level it ran at."""
     return Study(
         number=2,
         upgrade="a better model",

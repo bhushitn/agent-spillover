@@ -22,4 +22,5 @@ def test_the_second_study_goes_the_same_way(tmp_path):
     main(["report", "--study", "2", "--log", str(log), "--out", str(out)])
     results = json.loads((out / "study2" / "results.json").read_text())
     assert results["upgrade"] == "a better model"
+    assert {"after_day_one", "without_one_team", "habits_named"} <= results.keys()
     assert (out / "study2" / "lift_by_day.png").exists()

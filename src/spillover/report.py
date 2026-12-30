@@ -22,10 +22,11 @@ from spillover.analysis import (
     sources,
 )
 from spillover.design import Plan, World
+from spillover.habits import HABITS, desk_policy, habits_named
 from spillover.job import Arm
 from spillover.routing import RULE_BY_KEY
 from spillover.runner import Reply, answers_for
-from spillover.studies import Study
+from spillover.studies import LEVEL, Study
 
 
 def plans_in(study: Study, replies: list[Reply]) -> list[Plan]:
@@ -78,7 +79,8 @@ def summary(study: Study, replies: list[Reply]) -> dict[str, Any]:
             .reset_index()
         ),
     }
-    return results | (directory_details(plans, replies, scores) if study.number == 1 else {})
+    details = directory_details if study.number == 1 else habit_details
+    return results | details(plans, replies, scores)
 
 
 def directory_details(
@@ -111,6 +113,42 @@ def directory_details(
     }
 
 
+def habit_details(plans: list[Plan], replies: list[Reply], scores: pd.DataFrame) -> dict[str, Any]:
+    """Study 2 only. Everything here is exploratory: the protocol names one main result."""
+    later = headline(scores[scores["day"] > 1])
+    errors = lifts(scores, by=["team"])["shared_error"]
+    without = {team: estimate(errors.drop(team)) for team in errors.index}
+    named = pd.DataFrame(
+        [
+            {
+                "team": shift.team,
+                "day": shift.day,
+                "arm": str(shift.arm),
+                "named": habits_named(
+                    answers[shift.shift_id].notes, desk_policy(LEVEL, shift.team)
+                ),
+            }
+            for plan in plans
+            for answers in [answers_for(plan, replies)]
+            for shift in plan.shifts
+            if shift.world is World.AB_SHARED
+        ]
+    )
+    return {
+        "after_day_one": {name: plain(value) for name, value in later.items()},
+        "without_one_team": {str(team): plain(value) for team, value in without.items()},
+        "by_group_and_day": rounded(
+            scores.groupby(["world", "arm", "day"])["correct"].mean().mul(100).reset_index()
+        ),
+        "habits_per_desk": HABITS,
+        "habits_named": named.groupby(["day", "arm"])["named"]
+        .sum()
+        .reset_index()
+        .to_dict("records"),
+        "habits_named_on_day_one": named[named["day"] == 1].drop(columns="day").to_dict("records"),
+    }
+
+
 def replay(plans: list[Plan], replies: list[Reply]) -> list[dict[str, Any]]:
     """Both A/B tests of every team, day by day, in the agents' own words. Feeds the web page."""
     model_of = {reply.shift_id: reply.model for reply in replies}
@@ -127,6 +165,7 @@ def replay(plans: list[Plan], replies: list[Reply]) -> list[dict[str, Any]]:
                     "text": ticket.text,
                     "to": answer.decisions[ticket.ticket_id],
                     "right": answer.decisions[ticket.ticket_id] == ticket.answer,
+                    "answer": ticket.answer,
                 }
                 for ticket in shift.tickets
             ],

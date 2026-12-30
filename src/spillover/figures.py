@@ -48,7 +48,15 @@ def label_line_ends(ax: Axes, labels: list[tuple[float, float, str, str]], gap: 
     previous = float("-inf")
     for x, y, text, color in sorted(labels, key=lambda label: label[1]):
         previous = max(y, previous + gap)
-        ax.text(x, previous, text, color=color, va="center", fontweight="bold")
+        ax.text(
+            x,
+            previous,
+            text,
+            color=color,
+            va="center",
+            fontweight="bold",
+            bbox={"facecolor": PAPER, "edgecolor": "none", "pad": 1.5},
+        )
 
 
 def lift_by_day(results: Mapping[str, Any]) -> Figure:
@@ -146,55 +154,133 @@ def predicted_and_measured(results: Mapping[str, Any]) -> Figure:
     return fig
 
 
-def notebook_page(results: Mapping[str, Any], team: int = 5) -> Figure:
-    """How did the directory get into the notebook? The page itself, in the agents' words."""
-    shifts = {
-        (shift["day"], shift["arm"]): shift
-        for shift in results["replay"]
-        if shift["team"] == team and shift["world"] == "ab_shared"
-    }
-    # The request, the two lines that answered it, and the control agent's score each day.
-    entries = [
-        (1, "old", "Day 1, agent without the directory", [2]),
-        (2, "new", "Day 2, agent with the directory", [1, 2]),
-    ]
-    fig, ax = plt.subplots(figsize=(8.4, 5.3))
-    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+def draw_page(
+    ax: Axes, entries: list[tuple[str, str, list[str]]], width: float, size: float = 12
+) -> None:
+    """A notebook page with its entries: who wrote it, in which color, and the lines."""
     ax.set(xlim=(0, 100), ylim=(63, 0))
     ax.axis("off")
     ax.add_patch(
         FancyBboxPatch(
-            (3, 3), 66, 57, boxstyle="round,pad=0,rounding_size=1", fc=NOTE, ec=NOTE_EDGE
+            (3, 3), width, 57, boxstyle="round,pad=0,rounding_size=1", fc=NOTE, ec=NOTE_EDGE
         )
     )
     ax.plot([8, 8], [3, 60], color="#e9b8a8", linewidth=1)
     y = 8.0
-    for day, arm, author, picked in entries:
-        ax.text(
-            11, y, author, color=SHARED if arm == "old" else SPLIT, fontsize=11, fontweight="bold"
-        )
+    for author, color, lines in entries:
+        ax.text(11, y, author, color=color, fontsize=11, fontweight="bold")
         y += 4.2
-        notes = shifts.get((day, arm), {"notes": []})["notes"]
-        for line in (notes[index] for index in picked if index < len(notes)):
-            wrapped = textwrap.wrap(line, width=57)
+        for line in lines:
+            wrapped = textwrap.wrap(
+                line, width=int((width - 9) * 12 / size), break_on_hyphens=False
+            )
             ax.text(
                 11,
                 y,
                 "\n".join(wrapped).replace("$", r"\$"),
                 va="top",
                 family="serif",
-                fontsize=12,
+                fontsize=size,
                 linespacing=1.4,
                 color=PENCIL,
             )
-            y += 3.65 * len(wrapped) + 2.4
+            y += 3.65 * size / 12 * len(wrapped) + 2.4 * (size / 12) ** 2
         y += 3.2
+
+
+def shifts_of(results: Mapping[str, Any], team: int, world: str) -> dict[tuple[int, str], Any]:
+    """One team's shifts in one of the two A/B tests, by day and version."""
+    return {
+        (shift["day"], shift["arm"]): shift
+        for shift in results["replay"]
+        if shift["team"] == team and shift["world"] == world
+    }
+
+
+def right_in(shift: Mapping[str, Any]) -> int:
+    return sum(ticket["right"] for ticket in shift["routed"])
+
+
+def notebook_page(results: Mapping[str, Any], team: int = 5) -> Figure:
+    """How did the directory get into the notebook? The page itself, in the agents' words."""
+    shifts = shifts_of(results, team, "ab_shared")
+    # The request, the two lines that answered it, and the control agent's score each day.
+    picked = [
+        (1, "old", "Day 1, agent without the directory", SHARED, [2]),
+        (2, "new", "Day 2, agent with the directory", SPLIT, [1, 2]),
+    ]
+    entries = []
+    for day, arm, author, color, wanted in picked:
+        notes = shifts.get((day, arm), {"notes": []})["notes"]
+        entries.append((author, color, [notes[i] for i in wanted if i < len(notes)]))
+    fig, ax = plt.subplots(figsize=(8.4, 5.3))
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    draw_page(ax, entries, width=66)
     ax.text(73, 8, "Agent without the directory", color=SHARED, fontsize=11, fontweight="bold")
     for day in range(1, 5):
-        right = sum(message["right"] for message in shifts[day, "old"]["routed"])
         top = 4 + day * 11.5
+        right = right_in(shifts[day, "old"])
         ax.text(73, top, f"{right}", fontsize=30, fontweight="bold", va="center")
         ax.text(79, top + 0.6, f"of 9 right on day {day}", color=SOFT, fontsize=11, va="center")
+    return fig
+
+
+def first_evening(results: Mapping[str, Any]) -> Figure:
+    """What did each model write after day one, and what did the smaller one do with it?
+
+    Shows the team where the better model is worth most.
+    """
+    team = max(results["by_team"], key=lambda row: row["launch"])["team"]
+    shared, own = (shifts_of(results, team, world) for world in ("ab_shared", "ab_split"))
+    first = {arm: list(shared.get((1, arm), {"notes": []})["notes"]) for arm in ("old", "new")}
+    fig, ax = plt.subplots(figsize=(8.4, 5.3))
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    entries = [
+        ("Day 1, control agent (Haiku 5.5)", SHARED, first["old"][:1]),
+        ("Day 1, treatment agent (Sonnet 5.6)", SPLIT, first["new"]),
+    ]
+    draw_page(ax, entries, width=59, size=10.5)
+    ax.text(66, 8, "Control agent, right of 9", fontsize=11, fontweight="bold")
+    columns = [(79, "Shared\nnotebook", shared, SHARED), (92, "Own\nnotebook", own, SPLIT)]
+    for x, label, shifts, color in columns:
+        ax.text(x, 14, label, color=color, fontsize=11, ha="center", va="center")
+        for day in range(1, 5):
+            top = 13 + day * 10
+            right = right_in(shifts[day, "old"])
+            ax.text(x, top, f"{right}", fontsize=28, fontweight="bold", ha="center", va="center")
+    for day in range(1, 5):
+        ax.text(66, 13.4 + day * 10, f"Day {day}", color=SOFT, fontsize=11, va="center")
+    return fig
+
+
+def by_team(results: Mapping[str, Any]) -> Figure:
+    """Does the result hold team by team, or does it rest on a few of them?"""
+    table = pd.DataFrame(results["by_team"]).sort_values("launch", ignore_index=True)
+    fig, ax = plt.subplots(figsize=(8.4, 5.4), layout="constrained")
+    ax.hlines(table.index, table["shared"], table["launch"], color="#d9b3ae", linewidth=3)
+    series = [
+        ("launch", TRUTH, "s", "True effect of a full launch"),
+        ("split", SPLIT, "D", "A/B test, separate notebooks"),
+        ("shared", SHARED, "o", "A/B test, shared notebook"),
+    ]
+    for name, color, marker, label in series:
+        filled = PAPER if name == "split" else color
+        ax.scatter(
+            table[name],
+            table.index,
+            s=60,
+            marker=marker,
+            facecolor=filled,
+            edgecolor=color,
+            linewidth=1.6,
+            label=label,
+            zorder=3,
+        )
+    ax.axvline(0, color=SOFT, linewidth=1, zorder=1)
+    ax.set_yticks(table.index, [f"Team {team}" for team in table["team"]])
+    ax.set(xlabel="Gain in accuracy from the better model (points)", ylim=(-0.7, len(table) - 0.3))
+    ax.grid(axis="y", visible=False)
+    ax.legend(frameon=False, loc="lower right")
     return fig
 
 
@@ -205,7 +291,7 @@ CHARTS = {
         "notebook_fills": notebook_fills,
         "predicted_and_measured": predicted_and_measured,
     },
-    2: {"lift_by_day": lift_by_day},
+    2: {"first_evening": first_evening, "lift_by_day": lift_by_day, "by_team": by_team},
 }
 
 

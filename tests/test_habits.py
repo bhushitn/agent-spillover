@@ -6,7 +6,16 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from spillover.habits import FACTS, LEVELS, Condition, Habit, Return, habit_desk, supported_payouts
+from spillover.habits import (
+    FACTS,
+    LEVELS,
+    Condition,
+    Habit,
+    Return,
+    habit_desk,
+    habits_named,
+    supported_payouts,
+)
 
 LEVEL_NUMBERS = range(len(LEVELS))
 
@@ -114,3 +123,14 @@ def test_thin_evidence_is_seen_as_thin():
     past.append(case(post=True, day=11))
     past.append(case(member=True, day=9, used=True, gift_card=True))
     assert supported_payouts(past, habit, case(member=True)) == {180}
+
+
+def test_a_note_names_a_habit_only_with_the_right_amount():
+    policy = {
+        "sleeping mat": Habit((Condition("post", 1),), fee=8),
+        "trekking poles": Habit((Condition("used", 0),), cut=20),
+        "backpack": None,
+    }
+    assert habits_named(["Mat: -$8 if by post. Poles: -20% if unused."], policy) == 2
+    assert habits_named(["Mats lose a fixed amount; poles lose about 25%"], policy) == 0
+    assert habits_named(["Backpack: no habit. Mat: -$80 once."], policy) == 0

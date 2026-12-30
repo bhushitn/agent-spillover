@@ -16,7 +16,7 @@ from typing import Any
 from spillover.briefs import EMPTY_NOTEBOOK, render_brief
 from spillover.job import NOTEBOOK_SLOT, Arm
 from spillover.runner import Reply, next_shifts, save_replies
-from spillover.studies import STUDY_1, Study, difficulty_check, study_2
+from spillover.studies import LEVEL, STUDY_1, Study, difficulty_check, study_2
 
 Stored = dict[str, dict[str, Any]]
 
@@ -70,7 +70,7 @@ def main() -> None:
     parser.add_argument("what", choices=("1", "2", "check1", "check2"))
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--level", type=int, default=1)
+    parser.add_argument("--level", type=int, default=LEVEL)
     args = parser.parse_args()
     stored = read_export(args.source)
     if args.what.startswith("check"):

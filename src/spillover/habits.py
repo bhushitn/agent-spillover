@@ -13,6 +13,7 @@ and a pile is only used if the simplest ones that fit the past decisions agree.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import partial
@@ -136,6 +137,24 @@ def draw_policy(rng: np.random.Generator, level: Level) -> Policy:
             conditions.append(Condition(fact, int(rng.choice(limits))))
         policy[item] = Habit(tuple(conditions), **effect)
     return policy
+
+
+def habits_named(lines: Sequence[str], policy: Policy) -> int:
+    """How many habits some lines give away: the item together with the right amount.
+
+    Amounts are unique within a desk, so an item next to its amount is not a coincidence. The
+    conditions are not checked, so this counts what was named and not whether it was exact.
+    """
+    clauses = [clause.lower() for line in lines for clause in re.split(r"[;.] ", line)]
+    return sum(
+        any(
+            item.split()[-1].removesuffix("s") in clause
+            and re.search(rf"\${habit.fee}\b" if habit.fee else rf"\b{habit.cut}%", clause)
+            for clause in clauses
+        )
+        for item, habit in policy.items()
+        if habit
+    )
 
 
 def draw_return(rng: np.random.Generator, item: str) -> Return:
@@ -271,12 +290,16 @@ def write_brief(pile: Pile, arm: Arm) -> str:
     )
 
 
+def desk_policy(level: int, desk_seed: int) -> Policy:
+    """The habits of one desk. The same seed always gives the same desk."""
+    return draw_policy(np.random.default_rng([90210, level, desk_seed]), LEVELS[level])
+
+
 def habit_desk(level: int, desk_seed: int) -> Job:
-    """One refund desk with its own habits. The same seed always gives the same desk."""
-    policy = draw_policy(np.random.default_rng([90210, level, desk_seed]), LEVELS[level])
+    """One refund desk with its own habits."""
     return Job(
         name=f"habits-{level}",
-        draw=partial(draw_pile, policy=policy),
+        draw=partial(draw_pile, policy=desk_policy(level, desk_seed)),
         brief=write_brief,
         clean=clean_amount,
     )
