@@ -84,7 +84,7 @@ button[aria-pressed="true"], .play { background: var(--ink); border-color: var(-
   line-height: 1.4;
 }
 .mail li::before { content: "\00d7"; color: var(--control); font-weight: 700; }
-.mail li small { display: block; color: var(--soft); font-size: 0.8rem; }
+.mail li small { grid-column: 2; color: var(--soft); font-size: 0.8rem; }
 .mail li.right { color: var(--ink); }
 .mail li.right::before { content: "\2713"; color: var(--upgrade); }
 .mail li.learned { background: linear-gradient(90deg, var(--paper), transparent); }
@@ -130,9 +130,10 @@ button[aria-pressed="true"], .play { background: var(--ink); border-color: var(-
 /* Article part */
 .prose { padding-top: 4rem; }
 .prose h2 { max-width: 24ch; margin: 3rem 0 0.75rem; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.15; }
-.prose p { max-width: 40rem; margin: 1rem 0; }
+.prose p, .prose ol { max-width: 40rem; margin: 1rem 0; }
+.prose li { margin: 0.6rem 0; }
 .prose figure { margin: 1.75rem 0; }
-.prose img { width: 100%; max-width: 46rem; display: block; }
+.prose img { width: 100%; height: auto; max-width: 46rem; display: block; }
 .prose figcaption { max-width: 40rem; color: var(--soft); font-size: 0.92rem; }
 a { color: var(--upgrade); }
 

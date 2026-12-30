@@ -65,7 +65,12 @@ function highlighted(line) {
   return [...nodes, line.slice(last)];
 }
 
-/** One notebook as it looks this morning, newest day first. */
+const insiderTeamsIn = (line) => [...line.matchAll(INSIDER_TEAMS)].length;
+
+/**
+ * One notebook as it looks this morning, newest day first. Within a day, lines that name the most
+ * insider teams come first, because those are the lines that give the upgrade away.
+ */
 function drawNotebook(title, arms) {
   const book = element("section", "notebook");
   book.append(element("h3", "", title));
@@ -77,14 +82,16 @@ function drawNotebook(title, arms) {
   }
   for (const day of DAYS.filter((candidate) => candidate < state.day).reverse()) {
     const list = element("ul");
-    for (const shift of earlier.filter((candidate) => candidate.day === day)) {
-      for (const line of shift.notes) {
-        const item = element("li");
-        const author = shift.arm === "new" ? "Agent with the directory" : "Agent without it";
-        item.append(element("span", `by ${shift.arm}`, author), ...highlighted(line));
-        if (day < state.day - 1) item.style.animation = "none";
-        list.append(item);
-      }
+    const lines = earlier
+      .filter((shift) => shift.day === day)
+      .flatMap((shift) => shift.notes.map((line) => ({ line, arm: shift.arm })))
+      .sort((a, b) => insiderTeamsIn(b.line) - insiderTeamsIn(a.line));
+    for (const { line, arm } of lines) {
+      const item = element("li");
+      const author = arm === "new" ? "Agent with the directory" : "Agent without it";
+      item.append(element("span", `by ${arm}`, author), ...highlighted(line));
+      if (day < state.day - 1) item.style.animation = "none";
+      list.append(item);
     }
     if (list.childElementCount) book.append(element("h3", "", `Written on day ${day}`), list);
   }

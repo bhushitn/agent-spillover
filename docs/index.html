@@ -12,7 +12,7 @@
 <header class="hero">
   <div class="wrap">
     <h1>The control group read the notes</h1>
-    <p class="deck">Half of your agents get an upgrade. The other half are there for comparison. Everyone writes in the same notebook. Step through the week and watch the comparison disappear.</p>
+    <p class="deck">Half of your agents get an upgrade. The other half are there for comparison. Everyone writes in the same notebook. Step through a week of real replies and watch the comparison disappear.</p>
   </div>
 </header>
 
@@ -49,7 +49,29 @@
     </div>
   </section>
 
-  <section class="wrap prose" id="results" hidden></section>
+  <section class="wrap prose">
+    <h2>What six teams showed</h2>
+    <p>Each agent sorts nine customer messages a day between eleven teams, most of them with names that only an insider would understand. The upgrade is access to the internal directory. The same four days ran four times with the same messages, so the effect of a launch is known: 75 points of accuracy.</p>
+    <p>The test with separate notebooks found 72 points. The test with one notebook found 51, with a 95% interval for the shortfall of 6 to 40 points. By day 3 it saw half of the effect, and in two teams nothing at all.</p>
+    <figure>
+      <img src="assets/figures/notebook_fills.png" alt="By day 3 about half of the hidden routes are written in the shared notebook, and agents without the directory answer about half of those messages correctly. With their own notebook they stay near one in ten." width="1680" height="960">
+      <figcaption>What the agents without the directory got right, out of the seven messages that need it. Bars show how much of the directory was already in the shared notebook that morning.</figcaption>
+    </figure>
+
+    <h2>Two ways the groups mixed</h2>
+    <p>In teams 5 and 6 an agent without the directory asked for it, and the upgraded agent wrote all of it down the next day. Upgraded agents that had a notebook to themselves never recorded more than three of the seven hidden routes.</p>
+    <p>It also went backwards. Of 864 messages, upgraded agents got four wrong. All four came after a rule that the other group had made up. Choose team 1, day 3 to see one: the agent notes that its directory disagrees, and follows the notebook anyway.</p>
+
+    <h2>If you run a test like this</h2>
+    <ol>
+      <li>Give each version its own memory until the test is over. Here that cut the error from 23 points to 3.</li>
+      <li>Read what the agents wrote before you read the result. Knowledge that only the new version should have is easy to spot in the notes.</li>
+      <li>Do not wait for a weak result to settle. In five of the six teams the answer was further off on day 4 than on day 1.</li>
+    </ol>
+
+    <h2>Limits</h2>
+    <p>Six teams, one invented job, two models from one company, and an upgrade that fits in a note. The predictions were written before the first call, and one of them needed a repair to the script that reads the notes. The <a href="https://github.com/bhushitn/agent-spillover">repository</a> has the protocol, the code and all 192 replies.</p>
+  </section>
 </main>
 
 <footer>
