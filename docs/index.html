@@ -12,7 +12,8 @@
 <header class="hero">
   <div class="wrap">
     <h1>The control group read the notes</h1>
-    <p class="deck">Half of your agents get an upgrade. The other half are there for comparison. Everyone writes in the same notebook. Step through a week of real replies and watch the comparison disappear.</p>
+    <p class="deck">When AI agents share a notebook, an A/B test can miss much of a real improvement. In this experiment it missed about a third.</p>
+    <p class="setup">The setting is customer service at a fictional retailer of outdoor gear. Agents send each customer message to one of eleven departments, most of which have internal names such as Foxglove or Juniper. The upgrade is access to the company directory, which says what each department handles. In each team, one agent has the directory (treatment) and one does not (control). Step through the four days to see what they wrote to each other.</p>
   </div>
 </header>
 
@@ -30,52 +31,52 @@
 
     <div class="desk">
       <article class="agent old">
-        <h2>Without the directory</h2>
+        <h2>Control: no directory</h2>
         <p class="score"><b></b> of 9 right</p>
         <ul class="mail"></ul>
       </article>
       <div class="notebooks" tabindex="0" aria-label="What the agents wrote"></div>
       <article class="agent new">
-        <h2>With the directory</h2>
+        <h2>Treatment: has the directory</h2>
         <p class="score"><b></b> of 9 right</p>
         <ul class="mail"></ul>
       </article>
     </div>
 
     <div class="verdict">
-      <p class="says"><span>Average of six teams: the test says the upgrade adds</span><b></b></p>
-      <p class="truth"><span>Giving it to everyone really adds</span><b></b></p>
+      <p class="says"><span>Gain measured by the A/B test, average of six teams</span><b></b></p>
+      <p class="truth"><span>True gain if every agent has it</span><b></b></p>
       <svg viewBox="0 0 560 210" role="img" aria-label="Measured lift by day against the effect of a launch"></svg>
     </div>
   </section>
 
   <section class="wrap prose">
-    <h2>What six teams showed</h2>
-    <p>Each agent sorts nine customer messages a day between eleven teams, most of them with names that only an insider would understand. The upgrade is access to the internal directory. The same four days ran four times with the same messages, so the effect of a launch is known: 75 points of accuracy.</p>
-    <p>The test with separate notebooks found 72 points. The test with one notebook found 51, with a 95% interval for the shortfall of 6 to 40 points. By day 3 it saw half of the effect, and in two teams nothing at all.</p>
+    <h2>What happened</h2>
+    <p>The same four days ran under four conditions with the same messages. In one, no agent had the directory. In another, every agent had it. The difference between those two is the true effect of the upgrade: 75 points of accuracy.</p>
+    <p>The A/B test with separate notebooks measured 72 points. The test with one shared notebook measured 51, a shortfall of 23 points (95% interval 6 to 40). By day 3 it measured half of the true effect, and in two of the six teams no effect.</p>
     <figure>
       <img src="assets/figures/notebook_fills.png" alt="By day 3 about half of the hidden routes are written in the shared notebook, and agents without the directory answer about half of those messages correctly. With their own notebook they stay near one in ten." width="1680" height="960">
-      <figcaption>What the agents without the directory got right, out of the seven messages that need it. Bars show how much of the directory was already in the shared notebook that morning.</figcaption>
+      <figcaption>Accuracy of the control agents on the seven kinds of message that need the directory. Bars show how much of the directory was already in the shared notebook that morning.</figcaption>
     </figure>
 
-    <h2>Two ways the groups mixed</h2>
-    <p>In teams 5 and 6 an agent without the directory asked for it, and the upgraded agent wrote all of it down the next day. Upgraded agents that had a notebook to themselves never recorded more than three of the seven hidden routes.</p>
-    <p>It also went backwards. Of 864 messages, upgraded agents got four wrong. All four came after a rule that the other group had made up. Choose team 1, day 3 to see one: the agent notes that its directory disagrees, and follows the notebook anyway.</p>
+    <h2>Why it happened</h2>
+    <p><strong>From treatment to control.</strong> In teams 5 and 6 the control agent asked for the missing information in its notes, and the treatment agent wrote out the full directory the next day. When every reader of a notebook already had the directory, agents recorded at most three of its seven non-obvious entries.</p>
+    <p><strong>From control to treatment.</strong> Agents with the directory made four mistakes in 864 messages. All four followed a rule that a control agent had made up. For an example, choose team 1 and day 3.</p>
 
-    <h2>If you run a test like this</h2>
+    <h2>What to do in a real test</h2>
     <ol>
-      <li>Give each version its own memory until the test is over. Here that cut the error from 23 points to 3.</li>
-      <li>Read what the agents wrote before you read the result. Knowledge that only the new version should have is easy to spot in the notes.</li>
-      <li>Do not wait for a weak result to settle. In five of the six teams the answer was further off on day 4 than on day 1.</li>
+      <li>Give each version its own notebook while the test runs. Here that cut the error from 23 points to 3.</li>
+      <li>Read the notes before you trust the result. Look for information that only the upgraded version should have.</li>
+      <li>If agents must share memory, give the upgrade to whole teams. This needs more teams and was not tested here.</li>
     </ol>
 
     <h2>Limits</h2>
-    <p>Six teams, one invented job, two models from one company, and an upgrade that fits in a note. The predictions were written before the first call, and one of them needed a repair to the script that reads the notes. The <a href="https://github.com/bhushitn/agent-spillover">repository</a> has the protocol, the code and all 192 replies.</p>
+    <p>This is a pilot: six teams, one fictional company, two models from Anthropic, and an upgrade that fits in a note. The predictions were written before the first call, and one of them needed a repair to the script that reads the notes. The <a href="https://github.com/bhushitn/agent-spillover">repository</a> has the protocol, the code and all 192 replies.</p>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">Bhushit Nema. Fictional shop, real question. Personal project, not affiliated with any employer.</div>
+  <div class="wrap">Bhushit Nema. The company is fictional. The replies are real. Personal project, not affiliated with any employer.</div>
 </footer>
 <script src="assets/data/replay.js"></script>
 <script src="assets/app.js"></script>

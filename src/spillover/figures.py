@@ -57,7 +57,7 @@ def lift_by_day(results: Mapping[str, Any]) -> Figure:
     teams = pd.DataFrame(results["by_team_day"])
     fig, ax = plt.subplots(figsize=(8.4, 4.8), layout="constrained")
     series = [
-        ("launch", TRUTH, "What a launch would do", (0, (5, 3))),
+        ("launch", TRUTH, "True effect of a full launch", (0, (5, 3))),
         ("split", SPLIT, "A/B test, separate notebooks", "-"),
         ("shared", SHARED, "A/B test, shared notebook", "-"),
     ]
@@ -70,13 +70,17 @@ def lift_by_day(results: Mapping[str, Any]) -> Figure:
         ends.append((daily["day"].max() + 0.1, float(daily[name].iloc[-1]), label, color))
     low = min(0.0, float(teams["shared"].min()))
     high = float(max(teams["shared"].max(), daily[["launch", "split"]].to_numpy().max()))
-    ax.set(xlim=(0.85, 5.75), ylim=(low - 5, high + 8), ylabel="Lift in accuracy (points)")
+    ax.set(
+        xlim=(0.85, 5.95),
+        ylim=(low - 5, high + 8),
+        ylabel="Gain in accuracy from the upgrade (points)",
+    )
     ax.set_xticks([1, 2, 3, 4], [f"Day {day}" for day in range(1, 5)])
     ax.grid(axis="x", visible=False)
     label_line_ends(ax, ends, gap=(high - low + 13) * 0.065)
     blind = int((teams[teams["day"] == 4]["shared"] <= 0).sum())
     if blind:
-        words = f"{blind} of {teams['team'].nunique()} teams see no effect at all"
+        words = f"{blind} of {teams['team'].nunique()} teams show no effect"
         ax.text(3.0, 2, words, color=SHARED, va="bottom", fontsize=11)
     return fig
 

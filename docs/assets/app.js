@@ -19,7 +19,7 @@ const TYPES = {
   leaking_down: "Jacket losing feathers",
   used_rope: "Used rope coming back",
   money_back: "Wants a refund",
-  gas_smell: "Stove smells of gas",
+  gas_smell: "Camping stove hazard",
 };
 /** Teams that only an insider could match to a message. */
 const INSIDER_TEAMS = /\b(Almanac|Bellwether|Foxglove|Juniper|Mill Street|Northlight|Redwood)\b/g;
@@ -127,7 +127,7 @@ function drawChart() {
   parts.push(
     ...DAYS.map((day) => `<text x="${x(day)}" y="202" text-anchor="middle">Day ${day}</text>`),
     `<polyline points="${line("launch", 4).join(" ")}" fill="none" stroke="var(--truth)" stroke-width="2" stroke-dasharray="6 4"/>`,
-    `<text x="410" y="${y(REPLAY.daily[3].launch) + 4}">Effect of a launch</text>`,
+    `<text x="410" y="${y(REPLAY.daily[3].launch) + 4}">True effect</text>`,
     `<polyline points="${measured.join(" ")}" fill="none" stroke="${color}" stroke-width="3.5"/>`,
     ...measured.map((point) => {
       const [cx, cy] = point.split(",");

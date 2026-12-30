@@ -35,6 +35,8 @@ body {
 }
 .deck { max-width: 34rem; margin-top: 1.4rem; color: var(--soft); font-size: 1.2rem; }
 
+.setup { max-width: 44rem; margin-top: 1rem; color: var(--soft); }
+
 /* Controls */
 .controls {
   display: flex;

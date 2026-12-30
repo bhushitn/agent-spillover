@@ -1,23 +1,37 @@
 # Agent Spillover
 
-**When AI agents share a notebook, an A/B test of an upgrade can miss half of its effect. In this pilot, a separate notebook for each version fixed it.**
+**When AI agents share a notebook, an A/B test can miss much of a real improvement. In this pilot it missed about a third. Giving each version its own notebook closed most of the gap.**
 
-![The effect of a launch and the test with separate notebooks stay above 70 points all week. The test with a shared notebook falls from 72 to 37.](docs/assets/figures/lift_by_day.png)
+![Line chart by day. The true effect and the test with separate notebooks stay above 70 points. The test with a shared notebook falls from 72 to 37.](docs/assets/figures/lift_by_day.png)
 
-A fictional shop's agents route customer messages to eleven teams, most of them with names that only an insider understands. The upgrade under test gives an agent the internal directory. The same four days run in four parallel worlds with the same messages: nobody has the upgrade, everybody has it, and two A/B tests in between. The first two worlds give the answer that a real company never sees, the effect of a full launch. The tests can then be checked against it.
+## The question
 
-| Six teams, 192 shifts | Lift, points of accuracy | 95% interval | Distance from the launch effect |
+An A/B test of AI agents compares a group that gets an upgrade with a group that does not. It assumes that the groups do not affect each other. Agents that keep shared notes break that assumption. This repository measures how much that distorts the result.
+
+## The setup
+
+- **Task.** Customer service agents at a fictional retailer of outdoor gear send each message to one of eleven departments. Most departments have internal names, such as Foxglove for damaged deliveries. The code and prompts call departments "teams".
+- **Upgrade.** Access to the company directory, which says what each department handles. The model stays the same.
+- **Agent team.** Two agents a day for four days. In an A/B test, one has the directory (treatment) and one does not (control).
+- **Memory.** Agents can leave up to three lines a day in a notebook. They remember nothing else.
+- **Four conditions, same messages.** Nobody has the directory, everybody has it, an A/B test with one shared notebook, and an A/B test with one notebook for each version.
+
+The first two conditions give the true effect of a full launch, which a company cannot observe directly. Both tests are checked against it.
+
+## Results
+
+| Six teams, 192 shifts | Gain in accuracy, points | 95% interval | Distance from the true effect |
 | --- | --- | --- | --- |
-| Full launch | 74.8 | 71.1 to 78.4 | |
+| True effect of a full launch | 74.8 | 71.1 to 78.4 | |
 | A/B test, one notebook per version | 71.8 | 67.1 to 76.4 | -3.0 (-9.4 to 3.3) |
 | A/B test, one shared notebook | 51.4 | 35.0 to 67.7 | -23.4 (-40.4 to -6.3), p = 0.031 |
 
 Three teams ran on Claude Haiku 5.5 and three on Claude Sonnet 5.6, on 30 December 2026. The team is the unit of analysis. The p value is an exact sign-flip test, and 0.031 is the lowest value six teams can give.
 
-## What the agents did
+## Why it happens
 
-- **They answered questions.** In two Sonnet teams an agent without the directory asked for it in the notebook. The upgraded agent wrote all of it down the next day, and the test read zero from then on. Upgraded agents with a notebook to themselves never recorded more than three of the seven hidden routes.
-- **They picked up mistakes.** Upgraded agents routed 864 messages and got four wrong. All four came after a rule that the control group had made up.
+- **From treatment to control.** In two Sonnet teams the control agent asked for the missing information in its notes. The treatment agent wrote out the full directory the next day, and the test measured zero from day 3 on. When every reader of a notebook already had the directory, agents recorded at most three of its seven non-obvious entries.
+- **From control to treatment.** Agents with the directory made four mistakes in 864 messages. All four followed a rule that a control agent had made up.
 
 ## Predictions
 
@@ -59,7 +73,7 @@ The tests plant a known effect in scripted agents and check that the analysis re
 
 ## Limits
 
-One invented job, four days, two models from one company. The upgrade is a list, which fits in a note, so it leaks more easily than better reasoning would. Every agent was offered three lines in the notebook each day. The calls went through a page on claude.ai, which adds framing of its own around each prompt.
+One fictional company, four days, two models from Anthropic. The upgrade is a list, which fits in a note, so it leaks more easily than better reasoning would. Every agent was offered three lines in the notebook each day. The calls went through a page on claude.ai, which adds framing of its own around each prompt.
 
 ## Related work
 
