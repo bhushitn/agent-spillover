@@ -30,12 +30,14 @@ Three teams ran on Claude Haiku 5.5 and three on Claude Sonnet 5.6, on 30 Decemb
 
 ## Why it happens
 
-- **From treatment to control.** In two Sonnet teams the control agent asked for the missing information in its notes. The treatment agent wrote out the full directory the next day, and the test measured zero from day 3 on. When every reader of a notebook already had the directory, agents recorded at most three of its seven non-obvious entries.
+- **From treatment to control.** In two Sonnet teams the control agent asked for the missing information in its notes. The treatment agent wrote out the full directory the next day, and the test measured zero from day 3 on. When every reader of a notebook already had the directory, agents recorded at most three of its seven non-obvious entries. A third Sonnet team left a similar request and no list followed, so the pilot does not show that asking causes the leak.
 - **From control to treatment.** Agents with the directory made four mistakes in 864 messages. All four followed a rule that a control agent had made up.
+
+The first direction does nearly all of the damage: 21.5 of the 23.4 points come from control agents doing better, and 1.9 from treatment agents doing worse. The average also hides a split. Two teams lost more than 40 points, and the other four lost between 8 and 19.
 
 ## Predictions
 
-Written in [PROTOCOL.md](PROTOCOL.md) and committed before the first model call.
+Written in [PROTOCOL.md](PROTOCOL.md) and committed before the first model call. The commit dates come from a local repository that was published later, so they are a record and not proof.
 
 | Prediction | Result |
 | --- | --- |
@@ -73,7 +75,7 @@ The tests plant a known effect in scripted agents and check that the analysis re
 
 ## Limits
 
-One fictional company, four days, two models from Anthropic. The upgrade is a list, which fits in a note, so it leaks more easily than better reasoning would. Every agent was offered three lines in the notebook each day. The calls went through a page on claude.ai, which adds framing of its own around each prompt.
+One fictional company, four days, two models from Anthropic. The upgrade is a list, which fits in a note, so it leaks more easily than better reasoning would. Every agent was offered three lines in the notebook each day and invited to write what would help whoever works there next, which encourages sharing. Agents given an identical prompt share one reply, so the four conditions start from the same first day (192 shifts, 167 calls). The calls went through a page on claude.ai, which adds framing of its own around each prompt.
 
 ## Related work
 
