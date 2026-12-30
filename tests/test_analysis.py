@@ -11,10 +11,11 @@ from spillover.analysis import (
     predicted_lift,
     score_table,
     sign_flip_p,
+    sources,
 )
-from spillover.backends import ScriptedBackend
-from spillover.design import make_plan
+from spillover.backends import ScriptedClerk, ScriptedRouter
 from spillover.runner import run_plan
+from spillover.studies import STUDY_1, study_2
 
 TEAMS = range(1, 41)
 GUESS = 0.1
@@ -23,8 +24,8 @@ TRUE_EFFECT = 100 * 7 / 9 * (1 - GUESS)
 
 
 def simulate(share_rate):
-    plans = [make_plan(team) for team in TEAMS]
-    backend = ScriptedBackend(share_rate=share_rate, guess_rate=GUESS)
+    plans = [STUDY_1.plan(team) for team in TEAMS]
+    backend = ScriptedRouter(share_rate=share_rate, guess_rate=GUESS)
     replies = [reply for plan in plans for reply in run_plan(plan, backend)]
     return plans, replies, score_table(plans, replies)
 
@@ -63,6 +64,24 @@ def test_the_notebook_predicts_the_measured_lift(chatty):
     plans, replies, scores = chatty
     table = predicted_lift(scores, notebook_table(plans, replies)).groupby("day").mean()
     assert table["predicted"].to_numpy() == pytest.approx(table["shared"].to_numpy(), abs=5)
+
+
+def test_a_better_model_leaks_only_through_tips_that_work():
+    study = study_2(1)
+    plans = [study.plan(team) for team in TEAMS]
+
+    def shared_error(tip_value):
+        clerk = ScriptedClerk(old_skill=0.6, new_skill=0.9, tip_value=tip_value)
+        replies = [reply for plan in plans for reply in run_plan(plan, clerk)]
+        scores = score_table(plans, replies)
+        parts = sources(scores).mean()
+        total = headline(scores)["shared_error"].mean
+        assert parts.sum() == pytest.approx(total)
+        return total
+
+    assert shared_error(tip_value=0.0) == pytest.approx(0, abs=3)
+    # Nine kinds of parcel, three tips a day: a control agent has 0, 3, 6 and then all 9 tips.
+    assert shared_error(tip_value=1.0) == pytest.approx(-30 * (0 + 3 + 6 + 9) / 36, abs=4)
 
 
 def test_sign_flip_floor_with_six_teams():

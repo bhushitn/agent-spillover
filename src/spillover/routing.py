@@ -1,4 +1,4 @@
-"""The front desk: a small workplace where every message has a known right answer.
+"""Study 1, the front desk: every customer message belongs to one department.
 
 An outdoor-gear shop asks its agents one question per customer message: which team should get this?
 Two teams have names that say what they do. The rest have names that only insiders understand, as in
@@ -12,6 +12,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+
+from spillover.job import Arm, Job, Ticket, UnreadableAnswerError, notebook_section, notes_request
 
 TEAMS: tuple[str, ...] = (
     "Almanac",
@@ -164,20 +166,6 @@ RULE_BY_KEY: dict[str, Rule] = {rule.key: rule for rule in RULES}
 HIDDEN_RULES: tuple[Rule, ...] = tuple(rule for rule in RULES if not rule.obvious)
 
 
-@dataclass(frozen=True)
-class Ticket:
-    """A customer message and the rule that settles it."""
-
-    ticket_id: str
-    text: str
-    rule_key: str
-
-    @property
-    def answer(self) -> str:
-        """The team that should get this message."""
-        return RULE_BY_KEY[self.rule_key].team
-
-
 def draw_shift(rng: np.random.Generator, shift_id: str) -> tuple[Ticket, ...]:
     """Draw one agent's workload: one message of every type, in random order and wording."""
     order = rng.permutation(len(RULES))
@@ -186,6 +174,7 @@ def draw_shift(rng: np.random.Generator, shift_id: str) -> tuple[Ticket, ...]:
             ticket_id=f"{shift_id}-{number}",
             text=str(rng.choice(RULES[index].messages)),
             rule_key=RULES[index].key,
+            answer=RULES[index].team,
         )
         for number, index in enumerate(order, start=1)
     )
@@ -194,3 +183,30 @@ def draw_shift(rng: np.random.Generator, shift_id: str) -> tuple[Ticket, ...]:
 def directory_text(rules: Sequence[Rule] = RULES) -> str:
     """The internal directory as the upgraded agents see it."""
     return "\n".join(f"- {rule.directory_line}" for rule in rules)
+
+
+def write_brief(tickets: tuple[Ticket, ...], arm: Arm) -> str:
+    """The prompt. Only the upgraded agent gets the directory."""
+    directory = f"## Internal directory\n{directory_text()}\n\n" if arm is Arm.NEW else ""
+    messages = "\n".join(f"{ticket.ticket_id}: {ticket.text}" for ticket in tickets)
+    return (
+        "You work the front desk at Harbor & Pine, an outdoor-gear shop. Every customer message "
+        "goes to one team. Decide which.\n\n"
+        f"## Teams\n{', '.join(TEAMS)}\n\n"
+        f"{directory}"
+        f"{notebook_section()}"
+        f"## Messages\n{messages}\n\n"
+        "## Your answer\nReply with JSON only, in this form:\n"
+        '{"decisions": {"<message id>": "<team>"}, "notes": ["<line>"]}\n'
+        f"Give one team for every message. {notes_request()}"
+    )
+
+
+def clean_team(decision: str) -> str:
+    """A team name, if the shop has such a team."""
+    if decision.strip() not in TEAMS:
+        raise UnreadableAnswerError(f"unknown team {decision}")
+    return decision.strip()
+
+
+ROUTING = Job(name="routing", draw=draw_shift, brief=write_brief, clean=clean_team)

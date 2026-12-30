@@ -1,9 +1,8 @@
-"""Everything we publish, built from the reply log and nothing else."""
+"""Everything we publish, built from the reply logs and nothing else."""
 
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -12,21 +11,27 @@ import pandas as pd
 
 from spillover import figures
 from spillover.analysis import (
+    Estimate,
+    estimate,
     headline,
     lifts,
     note_table,
     notebook_table,
     predicted_lift,
     score_table,
+    sources,
 )
-from spillover.design import Arm, Plan, World, make_plan
+from spillover.design import Plan, World
+from spillover.job import Arm
+from spillover.routing import RULE_BY_KEY
 from spillover.runner import Reply, answers_for
+from spillover.studies import Study
 
 
-def plans_in(replies: Iterable[Reply]) -> list[Plan]:
-    """Rebuild the schedules of every team that appears in a log."""
+def plans_in(study: Study, replies: list[Reply]) -> list[Plan]:
+    """Rebuild the schedule of every team that appears in a log."""
     teams = {int(reply.shift_id.split("-")[0].removeprefix("t")) for reply in replies}
-    return [make_plan(team) for team in sorted(teams)]
+    return [study.plan(team) for team in sorted(teams)]
 
 
 def rounded(table: pd.DataFrame, digits: int = 2) -> list[dict[str, Any]]:
@@ -35,29 +40,62 @@ def rounded(table: pd.DataFrame, digits: int = 2) -> list[dict[str, Any]]:
     return records
 
 
-def summary(replies: list[Reply]) -> dict[str, Any]:
-    """All published numbers in one place."""
-    plans = plans_in(replies)
+def plain(value: Estimate) -> dict[str, float]:
+    """An estimate for JSON, rounded so that every machine that rebuilds the file agrees."""
+    return {key: round(number, 4) for key, number in asdict(value).items()}
+
+
+def shifts_per_group(scores: pd.DataFrame) -> pd.Series:
+    """How many shifts each model and version worked."""
+    shifts = scores.drop_duplicates(["team", "world", "day", "desk"])
+    return shifts.groupby(["model", "arm"]).size()
+
+
+def summary(study: Study, replies: list[Reply]) -> dict[str, Any]:
+    """All published numbers of one study in one place."""
+    plans = plans_in(study, replies)
     scores = score_table(plans, replies)
+    by_team = lifts(scores, by=["team"])
+    where = sources(scores)
+    results: dict[str, Any] = {
+        "study": study.number,
+        "upgrade": study.upgrade,
+        "teams": len(plans),
+        "shifts": len(replies),
+        "headline": {name: plain(value) for name, value in headline(scores).items()},
+        "sources": {name: plain(estimate(where[name])) for name in where.columns},
+        "accuracy": rounded(
+            scores.groupby(["world", "arm"])["correct"].mean().mul(100).reset_index()
+        ),
+        "by_team": rounded(by_team.reset_index()),
+        "by_day": rounded(lifts(scores, by=["team", "day"]).groupby("day").mean().reset_index()),
+        "by_team_day": rounded(lifts(scores, by=["team", "day"]).reset_index()),
+        "by_kind": rounded(
+            scores[scores["world"].isin([World.ALL_OLD, World.ALL_NEW])]
+            .groupby(["rule", "arm"])["correct"]
+            .mean()
+            .mul(100)
+            .reset_index()
+        ),
+    }
+    return results | (directory_details(plans, replies, scores) if study.number == 1 else {})
+
+
+def directory_details(
+    plans: list[Plan], replies: list[Reply], scores: pd.DataFrame
+) -> dict[str, Any]:
+    """Study 1 only: what the notebooks gave away, and what that predicts."""
     notebooks = notebook_table(plans, replies)
     notes = note_table(plans, replies)
     daily = predicted_lift(scores, notebooks).reset_index()
     model_of = scores.groupby("team")["model"].first()
-
-    hidden = scores[scores["hidden"]]
+    hidden = scores[~scores["rule"].map(lambda rule: RULE_BY_KEY[rule].obvious)]
     old_agents = hidden[hidden["arm"] == str(Arm.OLD)]
     return {
         "models": model_of.value_counts().sort_index().to_dict(),
-        "shifts": len(replies),
-        "headline": {
-            # Rounded so that the file is identical on every machine that rebuilds it.
-            name: {key: round(number, 4) for key, number in asdict(value).items()}
-            for name, value in headline(scores).items()
-        },
         "by_model": rounded(
             lifts(scores, by=["model", "team"]).groupby("model").mean().reset_index()
         ),
-        "by_team": rounded(lifts(scores, by=["model", "team"]).reset_index()),
         "by_day": rounded(daily.drop(columns="team").groupby("day").mean().reset_index()),
         "by_team_day": rounded(daily.assign(model=daily["team"].map(model_of))),
         "old_agents_on_hidden_routes": rounded(
@@ -65,7 +103,7 @@ def summary(replies: list[Reply]) -> dict[str, Any]:
         ),
         "notes": rounded(notes[notes["world"] == str(World.AB_SHARED)]),
         "notes_per_shift": rounded(
-            (notes.groupby(["model", "arm"]).size() / scores_per_group(scores))
+            (notes.groupby(["model", "arm"]).size() / shifts_per_group(scores))
             .fillna(0)
             .rename("lines")
             .reset_index()
@@ -102,21 +140,17 @@ def replay(plans: list[Plan], replies: list[Reply]) -> list[dict[str, Any]]:
     ]
 
 
-def scores_per_group(scores: pd.DataFrame) -> pd.Series:
-    """How many shifts each model and version worked."""
-    shifts = scores.drop_duplicates(["team", "world", "day", "desk"])
-    return shifts.groupby(["model", "arm"]).size()
-
-
-def write_report(replies: list[Reply], out: Path) -> dict[str, Any]:
-    """Write the numbers as JSON and draw the figures."""
-    results = summary(replies)
-    (out / "data").mkdir(parents=True, exist_ok=True)
+def write_report(study: Study, replies: list[Reply], out: Path) -> dict[str, Any]:
+    """Write one study's numbers as JSON, its replay for the web page, and its figures."""
+    results = summary(study, replies)
+    folder = out / f"study{study.number}"
+    folder.mkdir(parents=True, exist_ok=True)
     text = json.dumps(results, indent=1, ensure_ascii=False)
-    (out / "data" / "pilot.json").write_text(text + "\n", encoding="utf-8")
+    (folder / "results.json").write_text(text + "\n", encoding="utf-8")
     # A script file rather than JSON, so the page also opens straight from disk.
-    shifts = replay(plans_in(replies), replies)
+    shifts = replay(plans_in(study, replies), replies)
     week = json.dumps({"daily": results["by_day"], "shifts": shifts}, ensure_ascii=False)
-    (out / "data" / "replay.js").write_text(f"const REPLAY = {week};\n", encoding="utf-8")
-    figures.draw_all({**results, "replay": shifts}, out / "figures")
+    script = f"const STUDY_{study.number} = {week};\n"
+    (folder / "replay.js").write_text(script, encoding="utf-8")
+    figures.draw_all({**results, "replay": shifts}, folder)
     return results

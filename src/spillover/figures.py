@@ -79,7 +79,7 @@ def lift_by_day(results: Mapping[str, Any]) -> Figure:
     ax.grid(axis="x", visible=False)
     label_line_ends(ax, ends, gap=(high - low + 13) * 0.065)
     blind = int((teams[teams["day"] == 4]["shared"] <= 0).sum())
-    if blind:
+    if blind and results["study"] == 1:
         words = f"{blind} of {teams['team'].nunique()} teams show no effect"
         ax.text(3.0, 2, words, color=SHARED, va="bottom", fontsize=11)
     return fig
@@ -199,19 +199,22 @@ def notebook_page(results: Mapping[str, Any], team: int = 5) -> Figure:
 
 
 CHARTS = {
-    "notebook_page": notebook_page,
-    "lift_by_day": lift_by_day,
-    "notebook_fills": notebook_fills,
-    "predicted_and_measured": predicted_and_measured,
+    1: {
+        "notebook_page": notebook_page,
+        "lift_by_day": lift_by_day,
+        "notebook_fills": notebook_fills,
+        "predicted_and_measured": predicted_and_measured,
+    },
+    2: {"lift_by_day": lift_by_day},
 }
 
 
 def draw_all(results: Mapping[str, Any], folder: Path) -> list[Path]:
-    """Draw every chart as a PNG and return the paths."""
+    """Draw every chart of one study as a PNG and return the paths."""
     folder.mkdir(parents=True, exist_ok=True)
     paths = []
     with mpl.rc_context(STYLE):
-        for name, draw in CHARTS.items():
+        for name, draw in CHARTS[results["study"]].items():
             fig = draw(results)
             path = folder / f"{name}.png"
             fig.savefig(path, dpi=200)

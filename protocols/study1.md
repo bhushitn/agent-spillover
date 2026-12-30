@@ -1,4 +1,4 @@
-# Protocol for the pilot
+# Protocol for Study 1
 
 Written on 30 December 2026, before the first model call of the pilot. Three trial shifts on an earlier version of the task came first. They showed that agents could solve that version by common sense, so the task was replaced. None of those replies are used.
 

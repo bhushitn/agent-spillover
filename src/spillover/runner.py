@@ -65,18 +65,20 @@ def next_shifts(plan: Plan, replies: Iterable[Reply]) -> list[tuple[Shift, list[
 def run_plan(plan: Plan, backend: Backend, workers: int = 8) -> list[Reply]:
     """Play a whole week. Shifts of one day run in parallel, days run in order.
 
-    Two shifts of the same team that get the same prompt share one reply. Worlds therefore start
-    from the same first day and can only drift apart through what is in their notebooks.
+    Two shifts of the same team that put the same prompt to the same version of the agent share one
+    reply. Worlds therefore start from the same first day and can only drift apart through what is
+    in their notebooks.
     """
     replies: list[Reply] = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while batch := next_shifts(plan, replies):
-            by_prompt = {render_brief(shift, lines): (shift, lines) for shift, lines in batch}
-            raws = pool.map(lambda item: backend.reply(*item), by_prompt.values())
-            raw_for = dict(zip(by_prompt, raws, strict=True))
+            keys = [(shift.arm, render_brief(shift, lines)) for shift, lines in batch]
+            unique = dict(zip(keys, batch, strict=True))
+            raws = pool.map(lambda item: backend.reply(*item), unique.values())
+            raw_for = dict(zip(unique, raws, strict=True))
             replies.extend(
-                Reply(backend.model, shift.shift_id, raw_for[render_brief(shift, lines)])
-                for shift, lines in batch
+                Reply(backend.model_for(shift), shift.shift_id, raw_for[key])
+                for key, (shift, _) in zip(keys, batch, strict=True)
             )
     return replies
 

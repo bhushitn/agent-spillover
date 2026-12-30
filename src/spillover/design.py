@@ -24,7 +24,7 @@ from enum import StrEnum
 
 import numpy as np
 
-from spillover.world import Ticket, draw_shift
+from spillover.job import Arm, Job, Ticket
 
 
 class World(StrEnum):
@@ -32,11 +32,6 @@ class World(StrEnum):
     AB_SPLIT = "ab_split"
     ALL_OLD = "all_old"
     ALL_NEW = "all_new"
-
-
-class Arm(StrEnum):
-    OLD = "old"
-    NEW = "new"
 
 
 @dataclass(frozen=True)
@@ -50,6 +45,7 @@ class Shift:
     arm: Arm
     notebook: str
     tickets: tuple[Ticket, ...]
+    job: Job
 
     @property
     def shift_id(self) -> str:
@@ -83,7 +79,7 @@ def notebook_for(world: World, arm: Arm) -> str:
     return f"{world}:{arm}" if world is World.AB_SPLIT else str(world)
 
 
-def make_plan(team: int, days: int = 4, seed: int = 20261230) -> Plan:
+def make_plan(team: int, job: Job, seed: int, days: int = 4) -> Plan:
     """Build one team's schedule.
 
     Tickets are drawn once per day and desk and reused in all four worlds, so a difference between
@@ -93,11 +89,11 @@ def make_plan(team: int, days: int = 4, seed: int = 20261230) -> Plan:
     rng = np.random.default_rng([seed, team])
     shifts: list[Shift] = []
     for day in range(1, days + 1):
-        piles = [draw_shift(rng, f"m{team}{day}{desk}") for desk in (0, 1)]
+        piles = [job.draw(rng, f"m{team}{day}{desk}") for desk in (0, 1)]
         first_new_desk = int(rng.integers(2))
         for world in World:
             for desk, pile in enumerate(piles):
                 arm = arm_for(world, desk, first_new_desk)
                 notebook = notebook_for(world, arm)
-                shifts.append(Shift(team, world, day, desk, arm, notebook, pile))
+                shifts.append(Shift(team, world, day, desk, arm, notebook, pile, job))
     return Plan(team=team, days=days, shifts=tuple(shifts))

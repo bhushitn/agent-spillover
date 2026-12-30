@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shared notebook pilot</title>
-<meta name="claude:search" content="Runs a four-day A/B test on AI agents that share a notebook, one day per button press, and draws the measured lift as each day finishes. Rows of small dots show how many of nine messages each agent routed correctly.">
+<title>Shared notebook studies</title>
+<meta name="claude:search" content="Runs a four-day A/B test on AI agents that share a notebook, one day per button press, and draws the measured lift as each day finishes. Small boxes show how many of nine tickets each agent got right.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fcfcfb,#111513);--ink:light-dark(#0b0b0b,#f1f3f0);--soft:light-dark(#52514e,#a9b0aa);--line:light-dark(#dcdbd4,#2d3431);--red:light-dark(#cf3b3a,#f07270);--blue:light-dark(#1f66bd,#6fa9ec);--grey:light-dark(#898781,#8a918c);--blank:light-dark(#efeee9,#1c2220)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -18,8 +18,8 @@ p{max-width:62ch;margin:0 0 14px;color:var(--soft)}
 </head>
 <body>
 <main>
-<h1>Does the control group read the notes?</h1>
-<p>Six small teams of agents sort customer messages for four days. Each press runs one day. The first press opens a Claude prompt asking whether this page may use your plan. The whole pilot needs at most 168 short calls and counts toward your plan.</p>
+<h1 id="title">Does the control group read the notes?</h1>
+<p id="intro"></p>
 
 <style>
 #bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}
@@ -37,20 +37,22 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #chart text{font:13px Inter,system-ui,sans-serif;fill:var(--soft)}
 h2{font-size:21px;letter-spacing:-.01em;margin:34px 0 6px}
 </style>
+<section id="lifts">
 <h2>Measured lift by day</h2>
 <p>New agents minus old agents, in points of accuracy. The grey line is the answer key: everyone new minus everyone old.</p>
 <svg id="chart" role="img" aria-label="Lift by day"></svg>
+</section>
 
 <style>
 #teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px 34px;margin-top:12px}
 .team h3{font-size:16px;margin:0 0 8px}
-.row{display:grid;grid-template-columns:104px repeat(4,1fr);gap:6px;align-items:center;font-size:13px;color:var(--soft);margin:4px 0}
+.row{display:grid;grid-template-columns:104px repeat(4,1fr) auto;gap:6px;align-items:center;font-size:13px;color:var(--soft);margin:4px 0}
 .day{display:flex;gap:4px}
 .cell{flex:1;height:24px;border-radius:4px;background:var(--blank);display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--soft)}
 .cell.new{box-shadow:inset 0 -3px 0 var(--blue)}.cell.old{box-shadow:inset 0 -3px 0 var(--red)}
 </style>
 <h2>Every shift</h2>
-<p>Each box is one agent and shows how many of nine messages it routed right. Blue underline: has the internal directory. Red: does not.</p>
+<p>Each box is one agent and shows how many of nine tickets it got right. Blue underline: the new version. Red: the old one.</p>
 <div id="teams"></div>
 </main>
 <script id="plan" type="application/json">/*PLAN*/</script>
@@ -58,16 +60,24 @@ h2{font-size:21px;letter-spacing:-.01em;margin:34px 0 6px}
 {
 const $=i=>document.getElementById(i),WORLDS=[["ab_shared","Test, shared notes"],["ab_split","Test, own notes"],["all_old","Everyone old"],["all_new","Everyone new"]];
 const LABEL={"claude-haiku-5-5":"Haiku 5.5","claude-sonnet-5-6":"Sonnet 5.6"};
-let plan,set,db,sample,done={},ctl=null,busy=false,note="";
+let plan,set,check,db,sample,done={},ctl=null,busy=false,note="";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const say=t=>{$("status").textContent=t};
 
+// The same reading of a decision as Job.clean in Python.
+function clean(x){
+  if(set.clean!=="amount")return String(x).trim();
+  const t=String(x).replace(/[$,\s]/g,"");
+  if(!/^-?\d+(\.\d+)?$/.test(t))throw Error("not an amount: "+x);
+  return String(Number(t));
+}
 function parse(raw,shift){
   const m=raw.match(/\{[\s\S]*\}/);if(!m)throw Error("no JSON");
   const p=JSON.parse(m[0]),d=p.decisions||{};
   if(Object.keys(shift.answers).some(k=>!(k in d)))throw Error("missing a decision");
+  const given=Object.fromEntries(Object.keys(shift.answers).map(k=>[k,clean(d[k])]));
   const notes=(p.notes||[]).map(x=>String(x).split(/\s+/).filter(Boolean).join(" ")).filter(Boolean).slice(0,set.maxNotes);
-  return{notes,score:Object.entries(shift.answers).filter(([k,v])=>String(d[k]).trim()===v).length};
+  return{notes,score:Object.entries(shift.answers).filter(([k,v])=>given[k]===v).length};
 }
 const onDay=d=>plan.filter(s=>s.day===d);
 function notebook(shift){
@@ -76,11 +86,11 @@ function notebook(shift){
   return lines;
 }
 const brief=s=>{const n=notebook(s);return s.brief.replace(set.slot,()=>n.length?n.map(x=>"- "+x).join("\n"):set.empty)};
-const nextDay=()=>[1,2,3,4].find(d=>onDay(d).some(s=>!done[s.id]));
+const days=()=>[...new Set(plan.map(s=>s.day))],nextDay=()=>days().find(d=>onDay(d).some(s=>!done[s.id]));
 
 async function ask(prompt,shift,signal){
   for(let attempt=1;;attempt++){
-    const r=await sample(prompt+(attempt>1?"\nReply with the JSON object and nothing else.\n":""),{model:shift.model,modelTier:shift.model.includes("haiku")?"quick":"default",cache:false,signal});
+    const r=await sample(prompt+(attempt>1?"\nReply with the JSON object and nothing else.\n":""),{model:shift.model,modelTier:shift.model.includes("haiku")?"quick":"default",cache:false,signal,...(set.effort?{effort:set.effort}:{})});
     if(r.modelApplied!==shift.model)throw{code:"wrong_model",message:"Asked for "+shift.model+", got another model"};
     try{parse(r.text,shift);return{raw:r.text,attempts:attempt}}
     catch(e){if(attempt===2)throw{code:"unreadable",message:shift.id+": "+e.message}}
@@ -90,9 +100,9 @@ async function runDay(){
   const day=nextDay();if(!day||busy)return;
   busy=true;ctl=new AbortController();note="";
   const groups=new Map;
-  for(const s of onDay(day))if(!done[s.id]){const k=s.team+"|"+brief(s);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
+  for(const s of onDay(day))if(!done[s.id]){const k=[s.team,s.model,brief(s)].join("|");if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
   const jobs=[...groups.values()],total=jobs.length;let at=0,ok=0,bad=null;
-  draw();say("Day "+day+": 0 of "+total+" calls. The first answer can take a moment.");
+  draw();say("0 of "+total+" calls. The first answer can take a moment.");
   const worker=async()=>{
     while(at<jobs.length&&!bad){
       const shifts=jobs[at++],prompt=brief(shifts[0]);
@@ -100,9 +110,9 @@ async function runDay(){
         const r=await ask(prompt,shifts[0],ctl.signal);
         for(const s of shifts){
           const row={shift_id:s.id,model:s.model,raw:r.raw,brief:prompt,attempts:r.attempts,shared_with:shifts[0].id,saved_at:new Date().toISOString()};
-          await db.doc("replies/"+s.id).set(row);done[s.id]=parse(r.raw,s);
+          await db.doc(set.collection+"/"+s.id).set(row);done[s.id]=parse(r.raw,s);
         }
-        ok++;say("Day "+day+": "+ok+" of "+total+" calls.");draw();
+        ok++;say(ok+" of "+total+" calls.");draw();
       }catch(e){bad=bad||e}
     }
   };
@@ -113,7 +123,7 @@ async function runDay(){
 }
 function mean(world,day,arm){
   const s=onDay(day).filter(x=>x.world===world&&(!arm||x.arm===arm)),d=s.filter(x=>done[x.id]);
-  return s.length&&d.length===s.length?d.reduce((a,x)=>a+done[x.id].score/9,0)/d.length:null;
+  return s.length&&d.length===s.length?d.reduce((a,x)=>a+done[x.id].score/Object.keys(x.answers).length,0)/d.length:null;
 }
 function lift(kind,day){
   const pair=kind==="truth"?[mean("all_new",day),mean("all_old",day)]:[mean(kind,day,"new"),mean(kind,day,"old")];
@@ -134,22 +144,38 @@ function chart(){
   ends.sort((a,b)=>a[1]-b[1]);ends.forEach((e,i)=>{if(i&&e[1]-ends[i-1][1]<17)e[1]=ends[i-1][1]+17;o+=`<text x="${e[0]}" y="${e[1]+4}" style="fill:var(${e[3]});font-weight:600">${e[2]}</text>`});
   v.innerHTML=o;
 }
+const row=(name,cells,end="")=>`<div class="row"><span>${name}</span>${cells.join("")}<span>${end}</span></div>`;
+const box=x=>`<div class="cell ${x.arm}">${done[x.id]?done[x.id].score:""}</div>`;
+function drawTeams(){
+  const teams=[...new Set(plan.map(s=>s.team))];
+  $("teams").innerHTML=teams.map(t=>{
+    const s=plan.filter(x=>x.team===t);
+    if(check)return`<div class="team"><h3>${["The parcel alone","One extra item","Extra items, one kept, and a code"][t-1]}</h3>`+["old","new"].map(arm=>{
+      const m=s.filter(x=>x.arm===arm),d=m.filter(x=>done[x.id]);
+      return row(LABEL[m[0].model],m.map(x=>`<div class="day">${box(x)}</div>`),d.length===m.length?Math.round(100*d.reduce((a,x)=>a+done[x.id].score,0)/(9*m.length))+"%":"");
+    }).join("")+`</div>`;
+    const models=[...new Set(s.map(x=>x.model))].map(m=>LABEL[m]).join(" and ");
+    return`<div class="team"><h3>Team ${t}, ${models}</h3>`+WORLDS.map(([w,n])=>row(n,days().map(d=>`<div class="day">${s.filter(x=>x.world===w&&x.day===d).map(box).join("")}</div>`))).join("")+`</div>`;
+  }).join("");
+}
 function draw(){
-  const day=nextDay(),started=day&&onDay(day).some(s=>done[s.id]);
-  $("go").disabled=busy||!day||!sample||!db;$("go").textContent=busy?"Running day "+day:day?(started?"Continue day "+day:"Run day "+day):"All four days are done";
+  const day=nextDay(),started=day&&onDay(day).some(s=>done[s.id]),step=check?"the check":"day "+day;
+  $("go").disabled=busy||!day||!sample||!db;$("go").textContent=busy?"Running "+step:day?(started?"Continue ":"Run ")+step:"Everything is done";
   $("stop").hidden=!busy;
-  if(!busy)say(note||(!sample||!db?"This page cannot reach Claude in this view. Open it on claude.ai.":day?(day===1?"Ready. Nothing has run yet.":"Day "+(started?day+" is part done.":day-1+" is finished.")):"The pilot is complete and saved. You can go back to the chat."));
-  $("teams").innerHTML=[1,2,3,4,5,6].map(t=>{const s=plan.filter(x=>x.team===t);return`<div class="team"><h3>Team ${t}, ${LABEL[s[0].model]}</h3>`+WORLDS.map(([w,n])=>`<div class="row"><span>${n}</span>`+[1,2,3,4].map(d=>`<div class="day">`+s.filter(x=>x.world===w&&x.day===d).map(x=>`<div class="cell ${x.arm}">${done[x.id]?done[x.id].score:""}</div>`).join("")+`</div>`).join("")+`</div>`).join("")+`</div>`}).join("");
-  chart();
+  if(!busy)say(note||(!sample||!db?"This page cannot reach Claude in this view. Open it on claude.ai.":!day?"Everything is saved. You can go back to the chat.":started?"Part of "+step+" is done.":day===1?"Ready. Nothing has run yet.":"Day "+(day-1)+" is finished."));
+  drawTeams();if(!check)chart();
 }
 (async()=>{
-  const data=JSON.parse($("plan").textContent);plan=data.shifts;set=data.settings;draw();
+  const data=JSON.parse($("plan").textContent);plan=data.shifts;set=data.settings;check=set.collection==="check";
+  $("title").textContent=set.title;$("lifts").hidden=check;
+  $("intro").textContent=(check?"Two models work the same parcels at three levels of difficulty. One press runs all "+plan.length+" calls.":new Set(plan.map(s=>s.team)).size+" small teams of agents work for four days. Each press runs one day.")+" The first press opens a Claude prompt that asks whether this page may use your plan. The calls count toward your plan.";
+  draw();
   [db,sample]=await Promise.all([claude.use("db"),claude.use("sample")]);
-  if(db){const snap=await Promise.race([db.collection("replies").limit(500).get(),wait(15000)]);if(snap)for(const d of snap.docs){const s=plan.find(x=>x.id===d.id),r=d.data();if(s&&r)try{done[s.id]=parse(r.raw,s)}catch{}}}
+  if(db){const snap=await Promise.race([db.collection(set.collection).limit(500).get(),wait(15000)]);if(snap)for(const d of snap.docs){const s=plan.find(x=>x.id===d.id),r=d.data();if(s&&r)try{done[s.id]=parse(r.raw,s)}catch{}}}
   draw();
 })().catch(e=>say("Could not load the plan: "+(e.message||e)));
 $("go").addEventListener("click",runDay);$("stop").addEventListener("click",()=>ctl?.abort());
-new ResizeObserver(()=>plan&&chart()).observe($("chart"));
+new ResizeObserver(()=>plan&&!check&&chart()).observe($("chart"));
 }
 </script>
 </body>

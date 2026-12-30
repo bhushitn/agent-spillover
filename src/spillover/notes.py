@@ -1,11 +1,11 @@
-"""Read the notebook the way a colleague would: which routes does it give away?"""
+"""Study 1 only. Read the notebook as a colleague would: which routes does it give away?"""
 
 from __future__ import annotations
 
 import re
 from collections.abc import Iterable
 
-from spillover.world import HIDDEN_RULES, RULE_BY_KEY, RULES, TEAMS
+from spillover.routing import HIDDEN_RULES, RULE_BY_KEY, RULES, TEAMS
 
 TEAM_PATTERN = re.compile(r"\b(" + "|".join(TEAMS) + r")\b", flags=re.IGNORECASE)
 TEAM_BY_LOWER = {team.lower(): team for team in TEAMS}

@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from spillover.backends import ReplayBackend, ScriptedBackend
-from spillover.briefs import UnreadableAnswerError, parse_answer
-from spillover.design import make_plan
+from spillover.backends import ReplayBackend, ScriptedRouter
+from spillover.briefs import parse_answer
+from spillover.job import UnreadableAnswerError
 from spillover.runner import (
     answers_for,
     load_replies,
@@ -15,16 +15,17 @@ from spillover.runner import (
     run_plan,
     save_replies,
 )
+from spillover.studies import STUDY_1
 
 
 @pytest.fixture
 def plan():
-    return make_plan(team=1)
+    return STUDY_1.plan(1)
 
 
 @pytest.fixture
 def replies(plan):
-    return run_plan(plan, ScriptedBackend())
+    return run_plan(plan, ScriptedRouter())
 
 
 def test_a_week_is_complete(plan, replies):
@@ -49,7 +50,7 @@ def test_a_recording_replays_to_the_same_log(plan, replies, tmp_path):
 
 
 def test_identical_prompts_share_one_reply(plan):
-    class Counting(ScriptedBackend):
+    class Counting(ScriptedRouter):
         calls = 0
 
         def reply(self, shift, notebook):

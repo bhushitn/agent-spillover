@@ -1,8 +1,7 @@
 {
- "models": {
-  "claude-haiku-5-5": 3,
-  "claude-sonnet-5-6": 3
- },
+ "study": 1,
+ "upgrade": "access to the company directory",
+ "teams": 6,
  "shifts": 192,
  "headline": {
   "launch": {
@@ -41,27 +40,56 @@
    "teams": 6
   }
  },
- "by_model": [
+ "sources": {
+  "control_better": {
+   "mean": -21.5278,
+   "low": -40.1194,
+   "high": -2.9362,
+   "p_value": 0.0312,
+   "teams": 6
+  },
+  "treatment_worse": {
+   "mean": -1.8519,
+   "low": -4.8626,
+   "high": 1.1588,
+   "p_value": 0.5,
+   "teams": 6
+  }
+ },
+ "accuracy": [
   {
-   "model": "claude-haiku-5-5",
-   "launch": 76.39,
-   "shared": 62.96,
-   "split": 74.07,
-   "shared_error": -13.43,
-   "split_error": -2.31
+   "world": "ab_shared",
+   "arm": "new",
+   "correct": 98.15
   },
   {
-   "model": "claude-sonnet-5-6",
-   "launch": 73.15,
-   "shared": 39.81,
-   "split": 69.44,
-   "shared_error": -33.33,
-   "split_error": -3.7
+   "world": "ab_shared",
+   "arm": "old",
+   "correct": 46.76
+  },
+  {
+   "world": "ab_split",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "world": "ab_split",
+   "arm": "old",
+   "correct": 28.24
+  },
+  {
+   "world": "all_new",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "world": "all_old",
+   "arm": "old",
+   "correct": 25.23
   }
  ],
  "by_team": [
   {
-   "model": "claude-haiku-5-5",
    "team": 1,
    "launch": 75.0,
    "shared": 66.67,
@@ -70,7 +98,6 @@
    "split_error": -2.78
   },
   {
-   "model": "claude-haiku-5-5",
    "team": 2,
    "launch": 77.78,
    "shared": 58.33,
@@ -79,7 +106,6 @@
    "split_error": 0.0
   },
   {
-   "model": "claude-haiku-5-5",
    "team": 3,
    "launch": 76.39,
    "shared": 63.89,
@@ -88,7 +114,6 @@
    "split_error": -4.17
   },
   {
-   "model": "claude-sonnet-5-6",
    "team": 4,
    "launch": 68.06,
    "shared": 55.56,
@@ -97,7 +122,6 @@
    "split_error": 6.94
   },
   {
-   "model": "claude-sonnet-5-6",
    "team": 5,
    "launch": 76.39,
    "shared": 30.56,
@@ -106,7 +130,6 @@
    "split_error": -9.72
   },
   {
-   "model": "claude-sonnet-5-6",
    "team": 6,
    "launch": 75.0,
    "shared": 33.33,
@@ -445,6 +468,120 @@
    "given_away": 0.86,
    "predicted": 11.11,
    "model": "claude-sonnet-5-6"
+  }
+ ],
+ "by_kind": [
+  {
+   "rule": "broken_pole",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "broken_pole",
+   "arm": "old",
+   "correct": 0.0
+  },
+  {
+   "rule": "dead_headlamp",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "dead_headlamp",
+   "arm": "old",
+   "correct": 0.0
+  },
+  {
+   "rule": "freight_damage",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "freight_damage",
+   "arm": "old",
+   "correct": 0.0
+  },
+  {
+   "rule": "gas_smell",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "gas_smell",
+   "arm": "old",
+   "correct": 100.0
+  },
+  {
+   "rule": "late_parcel",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "late_parcel",
+   "arm": "old",
+   "correct": 6.25
+  },
+  {
+   "rule": "leaking_down",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "leaking_down",
+   "arm": "old",
+   "correct": 0.0
+  },
+  {
+   "rule": "money_back",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "money_back",
+   "arm": "old",
+   "correct": 100.0
+  },
+  {
+   "rule": "peeling_sole",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "peeling_sole",
+   "arm": "old",
+   "correct": 18.75
+  },
+  {
+   "rule": "used_rope",
+   "arm": "new",
+   "correct": 100.0
+  },
+  {
+   "rule": "used_rope",
+   "arm": "old",
+   "correct": 2.08
+  }
+ ],
+ "models": {
+  "claude-haiku-5-5": 3,
+  "claude-sonnet-5-6": 3
+ },
+ "by_model": [
+  {
+   "model": "claude-haiku-5-5",
+   "launch": 76.39,
+   "shared": 62.96,
+   "split": 74.07,
+   "shared_error": -13.43,
+   "split_error": -2.31
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "launch": 73.15,
+   "shared": 39.81,
+   "split": 69.44,
+   "shared_error": -33.33,
+   "split_error": -3.7
   }
  ],
  "old_agents_on_hidden_routes": [

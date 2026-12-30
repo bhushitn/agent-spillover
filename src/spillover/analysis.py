@@ -15,10 +15,11 @@ import pandas as pd
 from numpy.typing import ArrayLike
 from scipy import stats
 
-from spillover.design import Arm, Plan, World
+from spillover.design import Plan, World
+from spillover.job import Arm
 from spillover.notes import routes_in, share_given_away
+from spillover.routing import RULE_BY_KEY
 from spillover.runner import Reply, answers_for, notebooks_before
-from spillover.world import RULE_BY_KEY
 
 POINTS = 100.0
 EXACT_FLIP_LIMIT = 12
@@ -36,7 +37,7 @@ class Estimate:
 
 
 def score_table(plans: Iterable[Plan], replies: Iterable[Reply]) -> pd.DataFrame:
-    """One row per routed message: who routed it, where, and whether it was right."""
+    """One row per ticket: who worked it, where, and whether the decision was right."""
     recorded = list(replies)
     model_of = {reply.shift_id: reply.model for reply in recorded}
     rows = [
@@ -48,7 +49,6 @@ def score_table(plans: Iterable[Plan], replies: Iterable[Reply]) -> pd.DataFrame
             "desk": shift.desk,
             "arm": str(shift.arm),
             "rule": ticket.rule_key,
-            "hidden": not RULE_BY_KEY[ticket.rule_key].obvious,
             "correct": answers[shift.shift_id].decisions[ticket.ticket_id] == ticket.answer,
         }
         for plan in plans
@@ -174,6 +174,24 @@ def note_table(plans: Iterable[Plan], replies: Iterable[Reply]) -> pd.DataFrame:
                 )
     columns = ["team", "model", "world", "day", "arm", "line", "hidden_routes", "right_routes"]
     return pd.DataFrame(rows, columns=columns)
+
+
+def sources(scores: pd.DataFrame) -> pd.DataFrame:
+    """Where the shared test's error comes from, per team, in points.
+
+    The gap between two groups shrinks when the control group gets better, when the treatment group
+    gets worse, or both. The two columns add up to ``shared_error``.
+    """
+    accuracy = (
+        scores.groupby(["team", "world", "arm"])["correct"].mean().mul(POINTS).unstack([1, 2])
+    )
+    old, new = str(Arm.OLD), str(Arm.NEW)
+    return pd.DataFrame(
+        {
+            "control_better": accuracy[World.ALL_OLD, old] - accuracy[World.AB_SHARED, old],
+            "treatment_worse": accuracy[World.AB_SHARED, new] - accuracy[World.ALL_NEW, new],
+        }
+    )
 
 
 def headline(scores: pd.DataFrame) -> Mapping[str, Estimate]:

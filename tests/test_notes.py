@@ -3,7 +3,7 @@
 import pytest
 
 from spillover.notes import routes_in, routes_written, share_given_away
-from spillover.world import HIDDEN_RULES, RULES
+from spillover.routing import HIDDEN_RULES, RULES
 
 
 @pytest.mark.parametrize("rule", RULES, ids=lambda rule: rule.key)

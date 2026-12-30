@@ -1,7 +1,7 @@
 /**
- * Replay of the pilot. Every score and every line in the notebook comes from a real agent.
+ * Replay of Study 1. Every score and every line in the notebook comes from a real agent.
  *
- * REPLAY is written by `spillover report`. It holds the two A/B tests of each team (one shared
+ * STUDY_1 is written by `spillover report`. It holds the two A/B tests of each team (one shared
  * notebook, or one per version) and the average lift of each design by day.
  */
 
@@ -35,7 +35,7 @@ function element(tag, className, text) {
 }
 
 function shiftsWhere(test) {
-  return REPLAY.shifts.filter(
+  return STUDY_1.shifts.filter(
     (shift) => shift.team === state.team && shift.world === state.world && test(shift),
   );
 }
@@ -116,7 +116,7 @@ function drawChart() {
   const x = (day) => 40 + (day - 1) * 118;
   const y = (points) => 172 - points * 1.75;
   const line = (name, days) =>
-    REPLAY.daily.filter((row) => row.day <= days).map((row) => `${x(row.day)},${y(row[name])}`);
+    STUDY_1.daily.filter((row) => row.day <= days).map((row) => `${x(row.day)},${y(row[name])}`);
   const color = state.world === "ab_shared" ? "var(--control)" : "var(--upgrade)";
   const measured = line(LIFT_OF[state.world], state.day);
   const parts = [0, 40, 80].map(
@@ -127,7 +127,7 @@ function drawChart() {
   parts.push(
     ...DAYS.map((day) => `<text x="${x(day)}" y="202" text-anchor="middle">Day ${day}</text>`),
     `<polyline points="${line("launch", 4).join(" ")}" fill="none" stroke="var(--truth)" stroke-width="2" stroke-dasharray="6 4"/>`,
-    `<text x="410" y="${y(REPLAY.daily[3].launch) + 4}">True effect</text>`,
+    `<text x="410" y="${y(STUDY_1.daily[3].launch) + 4}">True effect</text>`,
     `<polyline points="${measured.join(" ")}" fill="none" stroke="${color}" stroke-width="3.5"/>`,
     ...measured.map((point) => {
       const [cx, cy] = point.split(",");
@@ -142,7 +142,7 @@ function draw() {
   drawAgent("new");
   drawNotebooks();
   drawChart();
-  const today = REPLAY.daily[state.day - 1];
+  const today = STUDY_1.daily[state.day - 1];
   $(".says b").textContent = `${Math.round(today[LIFT_OF[state.world]])} points`;
   $(".says").classList.toggle("fixed", state.world === "ab_split");
   $(".truth b").textContent = `${Math.round(today.launch)} points`;
@@ -182,7 +182,7 @@ function setUp() {
   });
   $(".days").append(...buttons);
 
-  const teams = new Map(REPLAY.shifts.map((shift) => [shift.team, shift.model]));
+  const teams = new Map(STUDY_1.shifts.map((shift) => [shift.team, shift.model]));
   for (const [team, model] of teams) {
     const option = element("option", "", `${team} (${MODEL_NAMES[model] ?? model})`);
     option.value = team;

@@ -1,8 +1,8 @@
 # Agent Spillover
 
-**When AI agents share a notebook, an A/B test can miss much of a real improvement. In this pilot it missed about a third. Giving each version its own notebook closed most of the gap.**
+**When AI agents share a notebook, an A/B test can miss much of a real improvement. In our first study it missed about a third. Giving each version its own notebook closed most of the gap.**
 
-![Line chart by day. The true effect and the test with separate notebooks stay above 70 points. The test with a shared notebook falls from 72 to 37.](docs/assets/figures/lift_by_day.png)
+![Line chart by day. The true effect and the test with separate notebooks stay above 70 points. The test with a shared notebook falls from 72 to 37.](docs/assets/study1/lift_by_day.png)
 
 ## The question
 
@@ -30,14 +30,14 @@ Three teams ran on Claude Haiku 5.5 and three on Claude Sonnet 5.6, on 30 Decemb
 
 ## Why it happens
 
-- **From treatment to control.** In two Sonnet teams the control agent asked for the missing information in its notes. The treatment agent wrote out the full directory the next day, and the test measured zero from day 3 on. When every reader of a notebook already had the directory, agents recorded at most three of its seven non-obvious entries. A third Sonnet team left a similar request and no list followed, so the pilot does not show that asking causes the leak.
+- **From treatment to control.** In two Sonnet teams the control agent asked for the missing information in its notes. The treatment agent wrote out the full directory the next day, and the test measured zero from day 3 on. When every reader of a notebook already had the directory, agents recorded at most three of its seven non-obvious entries. A third Sonnet team left a similar request and no list followed, so this study does not show that asking causes the leak.
 - **From control to treatment.** Agents with the directory made four mistakes in 864 messages. All four followed a rule that a control agent had made up.
 
 The first direction does nearly all of the damage: 21.5 of the 23.4 points come from control agents doing better, and 1.9 from treatment agents doing worse. The average also hides a split. Two teams lost more than 40 points, and the other four lost between 8 and 19.
 
 ## Predictions
 
-Written in [PROTOCOL.md](PROTOCOL.md) and committed before the first model call. The commit dates come from a local repository that was published later, so they are a record and not proof.
+Written in [protocols/study1.md](protocols/study1.md) and committed before the first model call. The commit dates come from a local repository that was published later, so they are a record and not proof.
 
 | Prediction | Result |
 | --- | --- |
@@ -53,25 +53,31 @@ pip install -e ".[dev]"
 pytest --doctest-modules src tests
 
 # Rebuild every number and chart from the recorded replies. No model needed.
-spillover report --log data/pilot/replies.jsonl --out docs/assets
+spillover report --study 1 --log data/study1/replies.jsonl --out docs/assets
 
 # Try the design on scripted agents, then on live ones.
-spillover simulate --share-rate 0.5 --log /tmp/scripted.jsonl
-pip install -e ".[live]" && spillover run --model claude-haiku-5-5 --log /tmp/live.jsonl
+spillover simulate --study 1 --log /tmp/scripted.jsonl
+pip install -e ".[live]" && spillover run --study 1 --teams 1 --log /tmp/live.jsonl
 ```
 
 | Where | What |
 | --- | --- |
-| `src/spillover/world.py` | The shop, its teams and its messages |
+| `src/spillover/routing.py` | Study 1's job: the shop, its teams and its messages |
+| `src/spillover/refunds.py` | Study 2's job: the refund rules, the parcels and the answer key |
+| `src/spillover/studies.py` | What is fixed before a study runs: teams, seed, models |
 | `src/spillover/design.py` | The four worlds and who sits where |
 | `src/spillover/briefs.py` | The exact prompt, and how replies are read |
 | `src/spillover/runner.py` | Plays the week, resumes and replays from a log |
-| `src/spillover/notes.py` | Finds what the notebook gives away |
+| `src/spillover/notes.py` | Study 1 only: finds what the notebook gives away |
 | `src/spillover/analysis.py` | Lifts, intervals and the sign-flip test |
-| `runner/` | The browser page that ran the pilot |
+| `runner/` | The browser page that ran the studies |
 | `docs/` | The interactive replay |
 
 The tests plant a known effect in scripted agents and check that the analysis recovers it.
+
+## Study 2: a better model
+
+Study 1's upgrade is a list, and a list fits in a note. Study 2 asks whether the leak also happens when the upgrade is a better model. Both versions read the same rules and work out refunds that have one right amount. The plan is in [protocols/study2.md](protocols/study2.md). It has not run yet.
 
 ## Limits
 
