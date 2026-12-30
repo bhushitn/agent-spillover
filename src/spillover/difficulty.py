@@ -12,7 +12,7 @@ import pandas as pd
 from spillover.briefs import read_reply
 from spillover.refunds import refund_desk
 from spillover.runner import Reply
-from spillover.studies import SONNET, difficulty_check
+from spillover.studies import difficulty_check
 
 NEW_AT_LEAST, OLD_AT_LEAST, GAP_AT_LEAST = 75.0, 25.0, 15.0
 
@@ -23,7 +23,7 @@ def difficulty_table(replies: Iterable[Reply]) -> pd.DataFrame:
     rows = [
         {
             "extra": shift.extra,
-            "arm": "new" if shift.model == SONNET else "old",
+            "arm": shift.arm,
             "correct": answer.decisions[ticket.ticket_id] == ticket.answer,
         }
         for shift in difficulty_check()
@@ -32,7 +32,8 @@ def difficulty_table(replies: Iterable[Reply]) -> pd.DataFrame:
         for ticket in shift.tickets
     ]
     table = pd.DataFrame(rows).groupby(["extra", "arm"])["correct"].mean().mul(100).unstack()
-    return table.assign(gap=table["new"] - table["old"])[["old", "new", "gap"]]
+    # Rounding keeps two equal gaps equal, so that a tie is seen as one.
+    return table.assign(gap=table["new"] - table["old"])[["old", "new", "gap"]].round(6)
 
 
 def choose_difficulty(table: pd.DataFrame) -> int | None:

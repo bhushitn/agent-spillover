@@ -85,8 +85,12 @@ class CheckShift:
     tickets: tuple[Ticket, ...]
 
     @property
+    def arm(self) -> str:
+        return "new" if self.model == SONNET else "old"
+
+    @property
     def shift_id(self) -> str:
-        return f"check-{self.extra}-{self.pile}-{'new' if self.model == SONNET else 'old'}"
+        return f"check-{self.extra}-{self.pile}-{self.arm}"
 
 
 def difficulty_check(

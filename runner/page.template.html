@@ -44,23 +44,28 @@ h2{font-size:21px;letter-spacing:-.01em;margin:34px 0 6px}
 </section>
 
 <style>
-#teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px 34px;margin-top:12px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px 34px;margin-top:12px}
 .team h3{font-size:16px;margin:0 0 8px}
 .row{display:grid;grid-template-columns:104px repeat(4,1fr) auto;gap:6px;align-items:center;font-size:13px;color:var(--soft);margin:4px 0}
 .day{display:flex;gap:4px}
 .cell{flex:1;height:24px;border-radius:4px;background:var(--blank);display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--soft)}
 .cell.new{box-shadow:inset 0 -3px 0 var(--blue)}.cell.old{box-shadow:inset 0 -3px 0 var(--red)}
 </style>
-<h2>Every shift</h2>
-<p>Each box is one agent and shows how many of nine tickets it got right. Blue underline: the new version. Red: the old one.</p>
-<div id="teams"></div>
+<section id="checked" hidden>
+<h2>Difficulty check</h2>
+<p id="verdict"></p>
+<div class="teams" id="levels"></div>
+</section>
+<h2 id="every">Every shift</h2>
+<p id="legend">Each box is one agent and shows how many of nine tickets it got right. Blue underline: the new version. Red: the old one.</p>
+<div class="teams" id="teams"></div>
 </main>
 <script id="plan" type="application/json">/*PLAN*/</script>
 <script>
 {
 const $=i=>document.getElementById(i),WORLDS=[["ab_shared","Test, shared notes"],["ab_split","Test, own notes"],["all_old","Everyone old"],["all_new","Everyone new"]];
 const LABEL={"claude-haiku-5-5":"Haiku 5.5","claude-sonnet-5-6":"Sonnet 5.6"};
-let plan,set,check,db,sample,done={},ctl=null,busy=false,note="";
+let data,plan,set,check,level,db,sample,done={},ctl=null,busy=false,note="";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const say=t=>{$("status").textContent=t};
 
@@ -85,7 +90,7 @@ function notebook(shift){
   for(let d=1;d<shift.day;d++)for(const s of onDay(d))if(s.team===shift.team&&s.notebook===shift.notebook)lines.push(...done[s.id].notes);
   return lines;
 }
-const brief=s=>{const n=notebook(s);return s.brief.replace(set.slot,()=>n.length?n.map(x=>"- "+x).join("\n"):set.empty)};
+const brief=s=>{const n=notebook(s);return data.texts[s.brief].replace(set.slot,()=>n.length?n.map(x=>"- "+x).join("\n"):set.empty)};
 const days=()=>[...new Set(plan.map(s=>s.day))],nextDay=()=>days().find(d=>onDay(d).some(s=>!done[s.id]));
 
 async function ask(prompt,shift,signal){
@@ -93,7 +98,7 @@ async function ask(prompt,shift,signal){
     const r=await sample(prompt+(attempt>1?"\nReply with the JSON object and nothing else.\n":""),{model:shift.model,modelTier:shift.model.includes("haiku")?"quick":"default",cache:false,signal,...(set.effort?{effort:set.effort}:{})});
     if(r.modelApplied!==shift.model)throw{code:"wrong_model",message:"Asked for "+shift.model+", got another model"};
     try{parse(r.text,shift);return{raw:r.text,attempts:attempt}}
-    catch(e){if(attempt===2)throw{code:"unreadable",message:shift.id+": "+e.message}}
+    catch(e){await db.doc("unreadable/"+shift.id+"-"+Date.now()).set({shift_id:shift.id,model:shift.model,raw:r.text,error:e.message});if(attempt===2)throw{code:"unreadable",message:shift.id+": "+e.message}}
   }
 }
 async function runDay(){
@@ -110,7 +115,7 @@ async function runDay(){
         const r=await ask(prompt,shifts[0],ctl.signal);
         for(const s of shifts){
           const row={shift_id:s.id,model:s.model,raw:r.raw,brief:prompt,attempts:r.attempts,shared_with:shifts[0].id,saved_at:new Date().toISOString()};
-          await db.doc(set.collection+"/"+s.id).set(row);done[s.id]=parse(r.raw,s);
+          await db.doc((check?"check/":set.collection+"/")+s.id).set(row);done[s.id]=parse(r.raw,s);
         }
         ok++;say(ok+" of "+total+" calls.");draw();
       }catch(e){bad=bad||e}
@@ -118,6 +123,7 @@ async function runDay(){
   };
   await Promise.all([worker(),worker()]);
   busy=false;ctl=null;
+  if(check&&!bad&&!nextDay())await choose();
   if(bad){const c=bad.code;note=c==="cancelled"?"Stopped. Everything so far is saved.":c==="rate_limited"?"Claude asked us to slow down. Everything so far is saved. Wait a few minutes, then continue.":c==="not_granted"?"This page is not allowed to use Claude, so nothing ran. Reload to be asked again.":"Paused: "+(bad.message||c)+". Everything so far is saved."}
   draw();
 }
@@ -146,32 +152,65 @@ function chart(){
 }
 const row=(name,cells,end="")=>`<div class="row"><span>${name}</span>${cells.join("")}<span>${end}</span></div>`;
 const box=x=>`<div class="cell ${x.arm}">${done[x.id]?done[x.id].score:""}</div>`;
+const NAMES=["The parcel alone","One extra item","Extra items, one kept, and a code"];
+// Percent right for one level and version, or null while some piles are missing.
+function percent(extra,arm){
+  const s=data.stages.check.filter(x=>x.team===+extra&&x.arm===arm);
+  return s.every(x=>done[x.id])?100*s.reduce((a,x)=>a+done[x.id].score,0)/s.reduce((a,x)=>a+Object.keys(x.answers).length,0):null;
+}
+// The rule of choose_difficulty in Python: largest gap among the levels that qualify, ties to the easier one.
+function best(){
+  let pick=null,top=-1;
+  for(const extra of Object.keys(data.stages).filter(k=>k!=="check")){
+    const o=percent(extra,"old"),n=percent(extra,"new"),gap=Math.round((n-o)*1e6)/1e6;
+    if(n>=set.rule.new&&o>=set.rule.old&&gap>=set.rule.gap&&gap>top){pick=extra;top=gap}
+  }
+  return pick;
+}
+async function load(collection){
+  if(!db)return;
+  const snap=await Promise.race([db.collection(collection).limit(500).get(),wait(15000)]);
+  if(!snap)throw Error("the saved replies did not load. Reload the page");
+  for(const d of snap.docs){const s=plan.find(x=>x.id===d.id),v=d.data();if(s&&v)try{done[s.id]=parse(v.raw,s)}catch{}}
+}
+// The check is complete: apply the rule and move on to the study at the level it picks.
+async function choose(){
+  level=best();if(level===null)return;
+  plan=data.stages[level];check=false;await load(set.collection);
+}
+function drawLevels(){
+  $("checked").hidden=!data.stages.check;if(!data.stages.check)return;
+  $("verdict").textContent=!check?"The fixed rule picked this level: "+NAMES[level].toLowerCase()+". The study below uses it.":!nextDay()?"No level fits the fixed rule, so the study does not start. Go back to the chat.":"Both models work the same parcels at three levels. A rule that was fixed in advance then picks the level for the study.";
+  $("levels").innerHTML=NAMES.map((name,extra)=>`<div class="team"><h3>${name}</h3>`+["old","new"].map(arm=>{
+    const m=data.stages.check.filter(x=>x.team===extra&&x.arm===arm),p=percent(extra,arm);
+    return row(LABEL[m[0].model],m.map(x=>`<div class="day">${box(x)}</div>`),p===null?"":Math.round(p)+"%");
+  }).join("")+`</div>`).join("");
+}
 function drawTeams(){
+  for(const id of["lifts","every","legend","teams"])$(id).hidden=check;
+  if(check)return;
   const teams=[...new Set(plan.map(s=>s.team))];
   $("teams").innerHTML=teams.map(t=>{
-    const s=plan.filter(x=>x.team===t);
-    if(check)return`<div class="team"><h3>${["The parcel alone","One extra item","Extra items, one kept, and a code"][t-1]}</h3>`+["old","new"].map(arm=>{
-      const m=s.filter(x=>x.arm===arm),d=m.filter(x=>done[x.id]);
-      return row(LABEL[m[0].model],m.map(x=>`<div class="day">${box(x)}</div>`),d.length===m.length?Math.round(100*d.reduce((a,x)=>a+done[x.id].score,0)/(9*m.length))+"%":"");
-    }).join("")+`</div>`;
-    const models=[...new Set(s.map(x=>x.model))].map(m=>LABEL[m]).join(" and ");
-    return`<div class="team"><h3>Team ${t}, ${models}</h3>`+WORLDS.map(([w,n])=>row(n,days().map(d=>`<div class="day">${s.filter(x=>x.world===w&&x.day===d).map(box).join("")}</div>`))).join("")+`</div>`;
+    const s=plan.filter(x=>x.team===t),models=[...new Set(s.map(x=>x.model))].map(m=>LABEL[m]);
+    return`<div class="team"><h3>Team ${t}${models.length===1?", "+models[0]:""}</h3>`+WORLDS.map(([w,n])=>row(n,days().map(d=>`<div class="day">${s.filter(x=>x.world===w&&x.day===d).map(box).join("")}</div>`))).join("")+`</div>`;
   }).join("");
+  chart();
 }
 function draw(){
   const day=nextDay(),started=day&&onDay(day).some(s=>done[s.id]),step=check?"the check":"day "+day;
-  $("go").disabled=busy||!day||!sample||!db;$("go").textContent=busy?"Running "+step:day?(started?"Continue ":"Run ")+step:"Everything is done";
+  $("go").disabled=busy||!day||!sample||!db;$("go").textContent=busy?"Running "+step:day?(started?"Continue ":"Run ")+step:check?"Stopped by the rule":"Everything is done";
   $("stop").hidden=!busy;
-  if(!busy)say(note||(!sample||!db?"This page cannot reach Claude in this view. Open it on claude.ai.":!day?"Everything is saved. You can go back to the chat.":started?"Part of "+step+" is done.":day===1?"Ready. Nothing has run yet.":"Day "+(day-1)+" is finished."));
-  drawTeams();if(!check)chart();
+  if(!busy)say(note||(!sample||!db?"This page cannot reach Claude in this view. Open it on claude.ai.":!day?(check?"The check is saved.":"Everything is saved. You can go back to the chat."):started?"Part of "+step+" is done.":day>1?"Day "+(day-1)+" is finished.":check||!data.stages.check?"Ready. Nothing has run yet.":"The check is finished."));
+  drawLevels();drawTeams();
 }
 (async()=>{
-  const data=JSON.parse($("plan").textContent);plan=data.shifts;set=data.settings;check=set.collection==="check";
-  $("title").textContent=set.title;$("lifts").hidden=check;
-  $("intro").textContent=(check?"Two models work the same parcels at three levels of difficulty. One press runs all "+plan.length+" calls.":new Set(plan.map(s=>s.team)).size+" small teams of agents work for four days. Each press runs one day.")+" The first press opens a Claude prompt that asks whether this page may use your plan. The calls count toward your plan.";
+  data=JSON.parse($("plan").textContent);set=data.settings;check="check"in data.stages;plan=data.stages[check?"check":"study"];
+  $("title").textContent=set.title;
+  $("intro").textContent=(check?"First a difficulty check of 24 calls, then twelve small teams of agents that work for four days. That is five presses and at most 360 calls. Publish the protocol before the first press.":"Six small teams of agents work for four days. Each press runs one day.")+" The first press opens a Claude prompt that asks whether this page may use your plan. The calls count toward your plan.";
   draw();
   [db,sample]=await Promise.all([claude.use("db"),claude.use("sample")]);
-  if(db){const snap=await Promise.race([db.collection(set.collection).limit(500).get(),wait(15000)]);if(snap)for(const d of snap.docs){const s=plan.find(x=>x.id===d.id),r=d.data();if(s&&r)try{done[s.id]=parse(r.raw,s)}catch{}}}
+  await load(check?"check":set.collection);
+  if(check&&!nextDay())await choose();
   draw();
 })().catch(e=>say("Could not load the plan: "+(e.message||e)));
 $("go").addEventListener("click",runDay);$("stop").addEventListener("click",()=>ctl?.abort());

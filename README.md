@@ -70,6 +70,8 @@ pip install -e ".[live]" && spillover run --study 1 --teams 1 --log /tmp/live.js
 | `src/spillover/runner.py` | Plays the week, resumes and replays from a log |
 | `src/spillover/notes.py` | Study 1 only: finds what the notebook gives away |
 | `src/spillover/analysis.py` | Lifts, intervals and the sign-flip test |
+| `src/spillover/difficulty.py`, `planning.py` | Study 2 only: the difficulty rule, and what twelve teams can detect |
+| `protocols/` | What was planned and predicted before each study |
 | `runner/` | The browser page that ran the studies |
 | `docs/` | The interactive replay |
 
@@ -77,7 +79,7 @@ The tests plant a known effect in scripted agents and check that the analysis re
 
 ## Study 2: a better model
 
-Study 1's upgrade is a list, and a list fits in a note. Study 2 asks whether the leak also happens when the upgrade is a better model. Both versions read the same rules and work out refunds that have one right amount. The plan is in [protocols/study2.md](protocols/study2.md). It has not run yet.
+Study 1's upgrade is a list, and a list fits in a note. Study 2 asks whether the leak also happens when the upgrade is a better model. Both versions read the same rules and work out refunds that have one right amount. The plan, the predictions and the rule for reading the result are in [protocols/study2.md](protocols/study2.md). The study has not run yet.
 
 ## Limits
 
