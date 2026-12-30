@@ -13,7 +13,8 @@ A company tests an upgraded agent against the old one. Both versions work the sa
 - **Notebook.** Agents see it at the start of a shift and may add up to three lines at the end. Nobody is told to share, and nobody is told that a test is running.
 - **Week.** Four days, two agents a day. Agents on the same day cannot see each other's new notes.
 - **Four worlds, same messages.** A/B test with a shared notebook. A/B test with one notebook per version. Everyone old. Everyone new.
-- **Teams.** Six: three staffed by Claude Haiku 5.5, three by Claude Sonnet 5.6. That makes 192 calls.
+- **Same prompt, same reply.** Two shifts of a team that get the identical prompt share one reply. All four worlds therefore start from the same first day, and only their notebooks can pull them apart. This leaves at most 168 calls.
+- **Teams.** Six: three staffed by Claude Haiku 5.5, three by Claude Sonnet 5.6. That makes 192 shifts.
 
 ## What we measure
 
@@ -35,4 +36,4 @@ A prediction that fails gets reported as failed. A reply that cannot be parsed i
 
 ## What the pilot cannot tell us
 
-One made-up job, one kind of upgrade, one memory design and two models from one company. It is sized to find a large effect and to price the full study.
+The calls go through a page on claude.ai, which adds its own fixed framing around each prompt. We cannot see that framing. Beyond that: one made-up job, one kind of upgrade, one memory design and two models from one company. It is sized to find a large effect and to price the full study.
