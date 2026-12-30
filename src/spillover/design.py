@@ -1,4 +1,4 @@
-"""Who sits where, who has the playbook, and whose notes they can read.
+"""Who sits where, who has the directory, and whose notes they can read.
 
 Every team works the same tickets in four parallel worlds. Only two things change between worlds:
 which agents have the upgrade, and which notebook each agent reads and writes.
