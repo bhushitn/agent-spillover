@@ -111,10 +111,8 @@ def write_report(replies: list[Reply], out: Path) -> dict[str, Any]:
     text = json.dumps(results, indent=1, ensure_ascii=False)
     (out / "data" / "pilot.json").write_text(text + "\n", encoding="utf-8")
     # A script file rather than JSON, so the page also opens straight from disk.
-    week = json.dumps(
-        {"daily": results["by_day"], "shifts": replay(plans_in(replies), replies)},
-        ensure_ascii=False,
-    )
+    shifts = replay(plans_in(replies), replies)
+    week = json.dumps({"daily": results["by_day"], "shifts": shifts}, ensure_ascii=False)
     (out / "data" / "replay.js").write_text(f"const REPLAY = {week};\n", encoding="utf-8")
-    figures.draw_all(results, out / "figures")
+    figures.draw_all({**results, "replay": shifts}, out / "figures")
     return results

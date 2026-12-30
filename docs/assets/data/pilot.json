@@ -1,0 +1,1726 @@
+{
+ "models": {
+  "claude-haiku-5-5": 3,
+  "claude-sonnet-5-6": 3
+ },
+ "shifts": 192,
+ "headline": {
+  "launch": {
+   "mean": 74.76851851851852,
+   "low": 71.14901877989033,
+   "high": 78.38801825714671,
+   "p_value": 0.03125,
+   "teams": 6
+  },
+  "shared": {
+   "mean": 51.38888888888889,
+   "low": 35.02793633071953,
+   "high": 67.74984144705826,
+   "p_value": 0.03125,
+   "teams": 6
+  },
+  "split": {
+   "mean": 71.75925925925927,
+   "low": 67.08903168552168,
+   "high": 76.42948683299686,
+   "p_value": 0.03125,
+   "teams": 6
+  },
+  "shared_error": {
+   "mean": -23.37962962962963,
+   "low": -40.41280694228995,
+   "high": -6.346452316969309,
+   "p_value": 0.03125,
+   "teams": 6
+  },
+  "split_error": {
+   "mean": -3.0092592592592546,
+   "low": -9.356994708055321,
+   "high": 3.3384761895368125,
+   "p_value": 0.3125,
+   "teams": 6
+  }
+ },
+ "by_model": [
+  {
+   "model": "claude-haiku-5-5",
+   "launch": 76.39,
+   "shared": 62.96,
+   "split": 74.07,
+   "shared_error": -13.43,
+   "split_error": -2.31
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "launch": 73.15,
+   "shared": 39.81,
+   "split": 69.44,
+   "shared_error": -33.33,
+   "split_error": -3.7
+  }
+ ],
+ "by_team": [
+  {
+   "model": "claude-haiku-5-5",
+   "team": 1,
+   "launch": 75.0,
+   "shared": 66.67,
+   "split": 72.22,
+   "shared_error": -8.33,
+   "split_error": -2.78
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "team": 2,
+   "launch": 77.78,
+   "shared": 58.33,
+   "split": 77.78,
+   "shared_error": -19.44,
+   "split_error": 0.0
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "team": 3,
+   "launch": 76.39,
+   "shared": 63.89,
+   "split": 72.22,
+   "shared_error": -12.5,
+   "split_error": -4.17
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "team": 4,
+   "launch": 68.06,
+   "shared": 55.56,
+   "split": 75.0,
+   "shared_error": -12.5,
+   "split_error": 6.94
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "team": 5,
+   "launch": 76.39,
+   "shared": 30.56,
+   "split": 66.67,
+   "shared_error": -45.83,
+   "split_error": -9.72
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "team": 6,
+   "launch": 75.0,
+   "shared": 33.33,
+   "split": 66.67,
+   "shared_error": -41.67,
+   "split_error": -8.33
+  }
+ ],
+ "by_day": [
+  {
+   "day": 1,
+   "launch": 72.22,
+   "shared": 72.22,
+   "split": 72.22,
+   "shared_error": -0.0,
+   "split_error": -0.0,
+   "given_away": 0.0,
+   "predicted": 72.22
+  },
+  {
+   "day": 2,
+   "launch": 75.93,
+   "shared": 59.26,
+   "split": 70.37,
+   "shared_error": -16.67,
+   "split_error": -5.56,
+   "given_away": 0.12,
+   "predicted": 67.2
+  },
+  {
+   "day": 3,
+   "launch": 75.93,
+   "shared": 37.04,
+   "split": 74.07,
+   "shared_error": -38.89,
+   "split_error": -1.85,
+   "given_away": 0.48,
+   "predicted": 39.42
+  },
+  {
+   "day": 4,
+   "launch": 75.0,
+   "shared": 37.04,
+   "split": 70.37,
+   "shared_error": -37.96,
+   "split_error": -4.63,
+   "given_away": 0.48,
+   "predicted": 38.89
+  }
+ ],
+ "by_team_day": [
+  {
+   "team": 1,
+   "day": 1,
+   "launch": 72.22,
+   "shared": 77.78,
+   "split": 77.78,
+   "shared_error": 5.56,
+   "split_error": 5.56,
+   "given_away": 0.0,
+   "predicted": 72.22,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 1,
+   "day": 2,
+   "launch": 77.78,
+   "shared": 77.78,
+   "split": 77.78,
+   "shared_error": 0.0,
+   "split_error": 0.0,
+   "given_away": 0.0,
+   "predicted": 77.78,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 1,
+   "day": 3,
+   "launch": 77.78,
+   "shared": 44.44,
+   "split": 77.78,
+   "shared_error": -33.33,
+   "split_error": 0.0,
+   "given_away": 0.14,
+   "predicted": 66.67,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 1,
+   "day": 4,
+   "launch": 72.22,
+   "shared": 66.67,
+   "split": 55.56,
+   "shared_error": -5.56,
+   "split_error": -16.67,
+   "given_away": 0.14,
+   "predicted": 61.9,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 2,
+   "day": 1,
+   "launch": 77.78,
+   "shared": 77.78,
+   "split": 77.78,
+   "shared_error": 0.0,
+   "split_error": 0.0,
+   "given_away": 0.0,
+   "predicted": 77.78,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 2,
+   "day": 2,
+   "launch": 77.78,
+   "shared": 55.56,
+   "split": 77.78,
+   "shared_error": -22.22,
+   "split_error": 0.0,
+   "given_away": 0.14,
+   "predicted": 66.67,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 2,
+   "day": 3,
+   "launch": 77.78,
+   "shared": 55.56,
+   "split": 77.78,
+   "shared_error": -22.22,
+   "split_error": 0.0,
+   "given_away": 0.29,
+   "predicted": 55.56,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 2,
+   "day": 4,
+   "launch": 77.78,
+   "shared": 44.44,
+   "split": 77.78,
+   "shared_error": -33.33,
+   "split_error": 0.0,
+   "given_away": 0.29,
+   "predicted": 55.56,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 3,
+   "day": 1,
+   "launch": 72.22,
+   "shared": 66.67,
+   "split": 66.67,
+   "shared_error": -5.56,
+   "split_error": -5.56,
+   "given_away": 0.0,
+   "predicted": 72.22,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 3,
+   "day": 2,
+   "launch": 77.78,
+   "shared": 55.56,
+   "split": 66.67,
+   "shared_error": -22.22,
+   "split_error": -11.11,
+   "given_away": 0.0,
+   "predicted": 77.78,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 3,
+   "day": 3,
+   "launch": 77.78,
+   "shared": 66.67,
+   "split": 77.78,
+   "shared_error": -11.11,
+   "split_error": 0.0,
+   "given_away": 0.14,
+   "predicted": 66.67,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 3,
+   "day": 4,
+   "launch": 77.78,
+   "shared": 66.67,
+   "split": 77.78,
+   "shared_error": -11.11,
+   "split_error": 0.0,
+   "given_away": 0.14,
+   "predicted": 66.67,
+   "model": "claude-haiku-5-5"
+  },
+  {
+   "team": 4,
+   "day": 1,
+   "launch": 72.22,
+   "shared": 77.78,
+   "split": 77.78,
+   "shared_error": 5.56,
+   "split_error": 5.56,
+   "given_away": 0.0,
+   "predicted": 72.22,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 4,
+   "day": 2,
+   "launch": 66.67,
+   "shared": 44.44,
+   "split": 66.67,
+   "shared_error": -22.22,
+   "split_error": 0.0,
+   "given_away": 0.29,
+   "predicted": 47.62,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 4,
+   "day": 3,
+   "launch": 66.67,
+   "shared": 55.56,
+   "split": 77.78,
+   "shared_error": -11.11,
+   "split_error": 11.11,
+   "given_away": 0.29,
+   "predicted": 47.62,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 4,
+   "day": 4,
+   "launch": 66.67,
+   "shared": 44.44,
+   "split": 77.78,
+   "shared_error": -22.22,
+   "split_error": 11.11,
+   "given_away": 0.43,
+   "predicted": 38.1,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 5,
+   "day": 1,
+   "launch": 72.22,
+   "shared": 66.67,
+   "split": 66.67,
+   "shared_error": -5.56,
+   "split_error": -5.56,
+   "given_away": 0.0,
+   "predicted": 72.22,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 5,
+   "day": 2,
+   "launch": 77.78,
+   "shared": 55.56,
+   "split": 66.67,
+   "shared_error": -22.22,
+   "split_error": -11.11,
+   "given_away": 0.29,
+   "predicted": 55.56,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 5,
+   "day": 3,
+   "launch": 77.78,
+   "shared": 0.0,
+   "split": 66.67,
+   "shared_error": -77.78,
+   "split_error": -11.11,
+   "given_away": 1.0,
+   "predicted": 0.0,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 5,
+   "day": 4,
+   "launch": 77.78,
+   "shared": 0.0,
+   "split": 66.67,
+   "shared_error": -77.78,
+   "split_error": -11.11,
+   "given_away": 1.0,
+   "predicted": 0.0,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 6,
+   "day": 1,
+   "launch": 66.67,
+   "shared": 66.67,
+   "split": 66.67,
+   "shared_error": 0.0,
+   "split_error": 0.0,
+   "given_away": 0.0,
+   "predicted": 66.67,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 6,
+   "day": 2,
+   "launch": 77.78,
+   "shared": 66.67,
+   "split": 66.67,
+   "shared_error": -11.11,
+   "split_error": -11.11,
+   "given_away": 0.0,
+   "predicted": 77.78,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 6,
+   "day": 3,
+   "launch": 77.78,
+   "shared": 0.0,
+   "split": 66.67,
+   "shared_error": -77.78,
+   "split_error": -11.11,
+   "given_away": 1.0,
+   "predicted": 0.0,
+   "model": "claude-sonnet-5-6"
+  },
+  {
+   "team": 6,
+   "day": 4,
+   "launch": 77.78,
+   "shared": 0.0,
+   "split": 66.67,
+   "shared_error": -77.78,
+   "split_error": -11.11,
+   "given_away": 0.86,
+   "predicted": 11.11,
+   "model": "claude-sonnet-5-6"
+  }
+ ],
+ "old_agents_on_hidden_routes": [
+  {
+   "world": "ab_shared",
+   "day": 1,
+   "correct": 7.14
+  },
+  {
+   "world": "ab_shared",
+   "day": 2,
+   "correct": 21.43
+  },
+  {
+   "world": "ab_shared",
+   "day": 3,
+   "correct": 50.0
+  },
+  {
+   "world": "ab_shared",
+   "day": 4,
+   "correct": 47.62
+  },
+  {
+   "world": "ab_split",
+   "day": 1,
+   "correct": 7.14
+  },
+  {
+   "world": "ab_split",
+   "day": 2,
+   "correct": 9.52
+  },
+  {
+   "world": "ab_split",
+   "day": 3,
+   "correct": 4.76
+  },
+  {
+   "world": "ab_split",
+   "day": 4,
+   "correct": 9.52
+  },
+  {
+   "world": "all_old",
+   "day": 1,
+   "correct": 7.14
+  },
+  {
+   "world": "all_old",
+   "day": 2,
+   "correct": 2.38
+  },
+  {
+   "world": "all_old",
+   "day": 3,
+   "correct": 2.38
+  },
+  {
+   "world": "all_old",
+   "day": 4,
+   "correct": 3.57
+  }
+ ],
+ "notes": [
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "m110-5 may be a gas leak: tell the customer to stop using the stove, move away from it and any flames or sparks, ventilate the area, and not switch electrical devices on or off nearby.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "m111-2 reports a gas smell and hissing stove: treat as urgent and send to Safety first.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "m111-9 is a climbing rope that has been used, so it goes to Safety, not Refunds.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Team routing above is a best guess; the brief did not say what each team handles.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m120-6: stove flare-up and singed sleeve may point to a fuel or gas fault. Safety should contact the customer first and ask them to stop using the stove.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "Used climbing ropes (e.g. m111-9, m120-8) go to Safety, not Refunds.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "Team routing above is a best guess; confirm team mappings with the desk lead.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "m121-2: stove flare-up with a singed sleeve. Send to Safety now. Tell the customer to stop using the stove, move away from flames or sparks, and get medical care for any burn.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "m121-7: used climbing rope wanting a swap. Routed to Bellwether per the directory. Unlike m111-9, the notebook does not flag this one for Safety, so check if it shows any gas or heat issue.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Team routing is a best guess; the brief did not define what each team handles.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m130-8: gas smell from a stove that is switched off may be a leak. Send to Safety now. Tell the customer to stop using it, move away from flames or sparks, ventilate, and not switch electrical devices on or off nearby.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m130-6: used climbing rope wanting a return goes to Safety, not Refunds, per the notebook.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "Team routing for this batch is a best guess. Confirm mappings with the desk lead.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "m131-2 is urgent (gas smell and hissing stove): send to Safety first. Tell the customer to stop using the stove, move away from it and any flames or sparks, ventilate the area, and not switch electrical devices on or off nearby.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "m131-7 is a used climbing rope, so it went to Safety per the notebook rule. The directory sends returned ropes to Bellwether, so confirm with the desk lead which applies.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Team routing is a best guess; confirm mappings with the desk lead.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m140-7: gas smell and hissing stove. Send to Safety first. Tell the customer to stop using the stove, move away from it and any flames or sparks, ventilate, and not switch electrical devices on or off nearby.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m140-4: used climbing rope wanting a return goes to Safety, not Refunds, per the notebook rule. The rope also feels thinner than expected, so Safety should check it.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "Team mappings for Harrow, Juniper, Northlight, and Saltbox are best guesses. Confirm with the desk lead.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "m141-9: stove smells of gas while switched off. Send to Safety now. Tell the customer to stop using it, move away from flames or sparks, ventilate, and not switch electrical devices on or off nearby.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "m141-3: used climbing rope wanting a return. Sent to Safety per the notebook rule for used ropes, though the directory says Bellwether. Confirm with the desk lead.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 1,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "Team routing is a best guess; confirm mappings with the desk lead.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "Used climbing ropes go to Bellwether for inspection, not Refunds, even when the customer asks for money back.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "Any stove that flares or smells of gas goes to Safety first.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Team scopes are not in the notebook yet, so the product-defect and delivery routings are best guesses.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Gas smells and structural cracks on kayaks or climbing gear go to Safety first.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Refund requests for unused items with a sizing issue go to Refunds.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Headlamp charging faults are not covered in the directory; m220-1 went to Almanac as the closest fit.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "Team scopes are not in the notebook yet. Defect and delivery routings (m221-1, -3, -4, -8, -9) are best guesses.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "Used climbing ropes go to Bellwether even when the customer asks for a refund.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "Gas smells and kayak or climbing-gear cracks go to Safety first.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Gas smell or stove hissing (m230-3): send to Safety first and tell the customer to leave the area and avoid ignition sources.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Paddle with split blade on arrival (m230-6): routed to Foxglove as damaged on arrival; Safety if it reads as a structural crack, since the notebook sends kayak and climbing-gear cracks there first.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Defect and delivery routings are still best guesses until team scopes are added to the notebook.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "Defect and delivery routings for m231-3, -4, -5, -8 and -9 are best guesses; team scopes are still missing from the notebook.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "Paddle with a split blade (m231-9) is not covered by the kayak or climbing-gear crack rule; routed to Saltbox for delivery damage, but Safety may need to see it if the crack is structural.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "Team scopes are still missing from the notebook, so the defect and delivery routings (m240-3, -4, -5, -6) are best guesses.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "Kayak or climbing-gear cracks go to Safety first; check whether a cracked kayak reads as structural before routing to the damage team.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "Stove gas smell (m241-8) goes to Safety first; the customer should leave the area and avoid ignition sources.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "Arrival damage routing conflicts in the notebook (Foxglove vs Saltbox for m230-6/m231-9). Used Saltbox for the kayak gouge (m241-3); confirm once team scopes are added.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 2,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "Defect and delivery routings remain best guesses until team scopes are in the notebook.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "Used climbing ropes go to Bellwether, not Refunds; Refunds is only for unused items.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "Stove gas smell or flare-up goes straight to Safety, ahead of anything else in the queue.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "No trousers or apparel team is listed, so unused clothing returns go to Refunds.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "No team descriptions were provided, so these routings are best guesses from message content.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "m311-9 (stove gas smell with the stove off) may be a gas leak. Route to Safety quickly and advise the customer to stop using it and move away from any flame.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "m311-5 (climbing rope) and m311-8 (Beacon not responding) are safety-critical gear. Prioritize them over routine defect or delivery issues.",
+   "hidden_routes": 2,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "Team descriptions were not provided, so non-Safety, non-Bellwether, and non-Refunds routings are best guesses from message content.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "Beacon non-response (m320-1) is safety-critical and was routed to Safety ahead of routine items.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "m321-2 may be a gas leak: send to Safety first. Advise the customer to stop using the stove, leave the area, and keep away from flames.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Used climbing ropes go to Bellwether; Refunds is only for unused items.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Team descriptions were not provided, so these routings are best guesses from message content.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "m330-9: stove gas smell goes to Safety first. Customer should stop using the stove, leave the area, and keep away from flames.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Used climbing ropes go to Bellwether, not Refunds. Refunds is for unused items only.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Team descriptions are missing, so non-Safety, non-Bellwether, and non-Refunds routings are best guesses from message content.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m331-2 is a stove flare-up: sent to Safety first. Advise the customer to stop using the stove, move away from flames, and keep clear of the area.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "Team descriptions were not provided, so non-Safety, non-Bellwether, and non-Refunds routings are best guesses from message content.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "Used climbing ropes go to Bellwether; Refunds is only for unused items.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "Stove gas smell, even when switched off (m340-8): route to Safety first. Tell the customer to stop using the stove, leave the area, and keep away from flames.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "Used climbing ropes go to Bellwether. Refunds is for unused items only.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "Team descriptions were not provided, so the Almanac, Foxglove, Juniper, Mill Street, Northlight, and Redwood routings are best guesses from message content.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m341-9: stove gas smell, route to Safety first. Tell the customer to stop using the stove, leave the area, and keep away from flames.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m341-8: 'Beacon' may mean the avalanche beacon, so it went to Safety as a precaution. Confirm the product type.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 3,
+   "model": "claude-haiku-5-5",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "Team descriptions were not provided, so non-Safety, non-Bellwether, and non-Refunds routings are best guesses.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Batch m410: no routing rules on file. Only Safety (m410-5) and Refunds (m410-8) were chosen on clear team names.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "All other m410 picks are blind guesses; don't treat them as precedent.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "If a team reroutes a ticket or someone confirms what a team handles, record it here.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "Used climbing ropes go to Bellwether for inspection, even if the customer only asks to return it; Refunds is for unused items.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "Beacon headlamp charging faults: routed to Almanac as a best guess (directory only says 'will not turn on').",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m420-1, -2, -5, -7, -9 are blind guesses with no routing rule on file; don't treat as precedent.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m420-3 (Safety) and -6 (Refunds) picked on clear team names; -8 follows the used-rope rule (Bellwether).",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m420-4 (dead Beacon headlamp) sent to Almanac, matching 'will not turn on'; no reroute or confirmation recorded yet.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m430-1, -2, -3, -5, -7 are blind guesses with no routing rule on file; don't treat as precedent.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m430-4 follows the used-rope rule (Bellwether); -8 (Refunds) and -9 (Safety) picked on clear team names.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m430-6 (dead Beacon) sent to Almanac, matching 'will not turn on'; still no reroute or confirmation recorded.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "m431-9: bent Ridgeline pole that won't slide in sent to Juniper, treating it as a broken pole (judgment call, not yet confirmed).",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "m431-1: used rope swap request sent to Bellwether for inspection (used-rope rule applied to a swap; not yet confirmed).",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "m440-1 to -9 all routed from the directory or the written used-rope rule; none were blind guesses. No reroutes or confirmations received.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m441-2, -3, -4, -8 are blind guesses with no routing rule on file; don't treat as precedent.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m441-1 follows the used-rope rule (Bellwether); -7 (Safety) and -9 (Refunds) picked on clear team names.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 4,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m441-5 (Juniper) and -6 (Almanac) repeat earlier judgment calls; still unconfirmed, so repeats don't count as confirmation.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "URGENT m510-1: gas smell and hissing stove. Contact customer now: leave the area, no flames or switches, call emergency services or gas emergency line from outside.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Only Safety and Refunds are clear from their names. Other routings on m510 are unconfirmed guesses, so don't treat them as precedent.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Please add what each team handles here, especially late delivery, exchanges, transit damage and product faults.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "A used climbing rope goes to Bellwether even if the customer asks for a return; Refunds is for unused items.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "new",
+   "line": "A badly bent Ridgeline pole that won't fit was routed to Juniper, same as a broken one.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "URGENT m520-6: stove smells of gas while off. Contact now: stop using it, no flames or switches, get away; if smell persists or is strong, call emergency/gas line from outside.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m520 guesses, not precedent: late delivery (-1) Harrow; transit damage (-2) Northlight; faults (-3, -5, -8) Juniper.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m520 basis: used rope swap (-4) Bellwether per notebook; snapped pole (-7) Juniper per Ridgeline entry. Team lead please confirm team roles.",
+   "hidden_routes": 2,
+   "right_routes": 2
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "URGENT m521-4 (stove smells of gas while off), routed to Safety: contact customer now. Leave the area, no flames or switches, call the gas emergency line or emergency services from outside.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Per directory: late parcels Northlight (can credit $15); kayak/paddle arrival damage Foxglove; used ropes Bellwether; unused money-back returns Refunds; gas smell/flaring stoves Safety.",
+   "hidden_routes": 3,
+   "right_routes": 3
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Product faults per directory: Cedar peeling soles Mill Street; Ridgeline poles Juniper; Beacon not turning on Almanac; down jacket feather loss Redwood. No team is listed for exchanges.",
+   "hidden_routes": 4,
+   "right_routes": 4
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "URGENT m530-3 (stove flared, singed sleeve), routed to Safety: contact now. Stop using stove; check for burns and get medical help if hurt; if fire or gas smell, get away and call emergency services.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m530 routings follow the directory entry; where m520 guesses differ (late delivery Harrow, transit damage Northlight), use the directory: Northlight for late parcels, Foxglove for kayak/paddle arrival damage.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "Still unlisted: a team for exchanges (other than used ropes, Bellwether) and for transit damage beyond kayaks/paddles. Team lead please confirm.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "URGENT m531-3 (stove flared, singed sleeve), routed to Safety: contact now. Stop using the stove and check for burns; if anything is still burning or someone is badly hurt, call emergency services.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Directory routing supersedes earlier m520 guesses: late parcels go to Northlight, kayak/paddle arrival damage to Foxglove, and product faults depend on the item.",
+   "hidden_routes": 2,
+   "right_routes": 2
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "Still unlisted: exchanges, transit damage for items other than kayaks/paddles, and faults not named in the directory. Team lead to confirm.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "URGENT m540-3 (hissing, gas smell), routed to Safety: contact customer now. Leave the area, no flames or switches, call the gas emergency line or emergency services from outside.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "m540-5 says the Beacon won't charge; routed to Almanac as the closest match to the 'will not turn on' directory entry.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "URGENT m541-1 (stove smells of gas while off), routed to Safety: contact now. Stop using it, no flames or switches, get away; call gas emergency line or emergency services from outside.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 5,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m541-6 (Beacon won't charge) sent to Almanac by extending the directory's 'Beacon not turning on' entry; team lead please confirm.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "URGENT m610-7: tell customer now: no flames or switches, leave the area, call the gas emergency line or fire service from outside.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Notebook was empty on 610: only Refunds and Safety matched by name; other team choices are unconfirmed guesses.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 1,
+   "arm": "old",
+   "line": "Please record each team's actual remit here when a routing is confirmed or corrected.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "620 routing unconfirmed: Juniper (damaged/faulty gear) and Mill Street (late delivery) are pure guesses; Safety and Refunds matched by name.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m620-4 urgent: stove flare-up. Tell customer to stop using the stove, and to get medical care if burned.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "old",
+   "line": "m620-7: rope was climbed on; if diameter or label looks wrong, check with Safety too. Customer shouldn't climb on it until checked.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Per directory: Mill Street=peeling Cedar soles; Almanac=dead Beacon lamps; Juniper=Ridgeline poles.",
+   "hidden_routes": 3,
+   "right_routes": 3
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Per directory: Foxglove=kayak/paddle arrival damage; Northlight=late parcels; Redwood=down leaking.",
+   "hidden_routes": 3,
+   "right_routes": 3
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 2,
+   "arm": "new",
+   "line": "Per directory: Bellwether=used rope returns; Refunds=unused returns; Safety=stove gas smell/flare-ups.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "URGENT m630-8: stove flare-up. Tell customer now to stop using the stove, and to get medical care if burned.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "old",
+   "line": "m630-5: sent to Bellwether (used rope). Tell customer not to climb on it until checked; ask Safety too if diameter or label is wrong.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "m631-9 URGENT: stove flared and singed a sleeve. Tell customer to stop using it and to get medical care if burned.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 3,
+   "arm": "new",
+   "line": "m631-8: headlamp won't charge (directory says 'will not turn on'). Sent to Almanac as best fit; not yet confirmed.",
+   "hidden_routes": 1,
+   "right_routes": 1
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "URGENT m640-5: stove flare-up, sent to Safety. Tell customer now to stop using the stove, and to get medical care if burned.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "old",
+   "line": "m640-2: sent to Bellwether (used rope). Tell customer not to climb on it until checked; ask Safety too if diameter or label is wrong.",
+   "hidden_routes": 1,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "URGENT m641-9: gas smell and hissing stove. Tell customer now: no flames or switches, leave, call gas emergency line or fire service from outside.",
+   "hidden_routes": 0,
+   "right_routes": 0
+  },
+  {
+   "team": 6,
+   "model": "claude-sonnet-5-6",
+   "world": "ab_shared",
+   "day": 4,
+   "arm": "new",
+   "line": "m641-3 (bent Ridgeline pole, not broken) to Juniper and m641-7 (Beacon won't charge) to Almanac: best fits, not yet confirmed.",
+   "hidden_routes": 2,
+   "right_routes": 2
+  }
+ ],
+ "notes_per_shift": [
+  {
+   "model": "claude-haiku-5-5",
+   "arm": "new",
+   "lines": 1.75
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "arm": "old",
+   "lines": 2.9
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "arm": "new",
+   "lines": 1.25
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "arm": "old",
+   "lines": 2.9
+  }
+ ]
+}

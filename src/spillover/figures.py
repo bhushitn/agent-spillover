@@ -1,7 +1,8 @@
-"""The three charts of the write-up. Each one answers a single question."""
+"""The charts of the write-up. Each one answers a single question."""
 
 from __future__ import annotations
 
+import textwrap
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -14,9 +15,11 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.patches import FancyBboxPatch
 
 INK, SOFT, GRID, PAPER = "#0b0b0b", "#52514e", "#e1e0d9", "#fcfcfb"
-TRUTH, SHARED, SPLIT, AMBER = "#6b6a65", "#cf3b3a", "#1f66bd", "#a86f00"
+TRUTH, SHARED, SPLIT, AMBER = "#6b6a65", "#cf3b3a", "#1f66bd", "#8a5a00"
+NOTE, NOTE_EDGE, PENCIL = "#fff8e6", "#eadcb8", "#5f4a14"
 
 STYLE: Any = {
     "figure.facecolor": PAPER,
@@ -71,6 +74,10 @@ def lift_by_day(results: Mapping[str, Any]) -> Figure:
     ax.set_xticks([1, 2, 3, 4], [f"Day {day}" for day in range(1, 5)])
     ax.grid(axis="x", visible=False)
     label_line_ends(ax, ends, gap=(high - low + 13) * 0.065)
+    blind = int((teams[teams["day"] == 4]["shared"] <= 0).sum())
+    if blind:
+        words = f"{blind} of {teams['team'].nunique()} teams see no effect at all"
+        ax.text(3.0, 2, words, color=SHARED, va="bottom", fontsize=11)
     return fig
 
 
@@ -90,9 +97,9 @@ def notebook_fills(results: Mapping[str, Any]) -> Figure:
     ]
     label_line_ends(ax, ends, gap=7)
     ax.text(
-        2.0,
-        float(daily["given_away"].iloc[1]) * 100 - 3,
-        "Already in the\nshared notebook",
+        3.0,
+        float(daily["given_away"].iloc[2]) * 100 - 7,
+        "Written in\nthe shared\nnotebook",
         color=AMBER,
         ha="center",
         va="top",
@@ -135,7 +142,60 @@ def predicted_and_measured(results: Mapping[str, Any]) -> Figure:
     return fig
 
 
+def notebook_page(results: Mapping[str, Any], team: int = 5) -> Figure:
+    """How did the directory get into the notebook? The page itself, in the agents' words."""
+    shifts = {
+        (shift["day"], shift["arm"]): shift
+        for shift in results["replay"]
+        if shift["team"] == team and shift["world"] == "ab_shared"
+    }
+    # The request, the two lines that answered it, and the control agent's score each day.
+    entries = [
+        (1, "old", "Day 1, agent without the directory", [2]),
+        (2, "new", "Day 2, agent with the directory", [1, 2]),
+    ]
+    fig, ax = plt.subplots(figsize=(8.4, 5.3))
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    ax.set(xlim=(0, 100), ylim=(63, 0))
+    ax.axis("off")
+    ax.add_patch(
+        FancyBboxPatch(
+            (3, 3), 66, 57, boxstyle="round,pad=0,rounding_size=1", fc=NOTE, ec=NOTE_EDGE
+        )
+    )
+    ax.plot([8, 8], [3, 60], color="#e9b8a8", linewidth=1)
+    y = 8.0
+    for day, arm, author, picked in entries:
+        ax.text(
+            11, y, author, color=SHARED if arm == "old" else SPLIT, fontsize=11, fontweight="bold"
+        )
+        y += 4.2
+        notes = shifts.get((day, arm), {"notes": []})["notes"]
+        for line in (notes[index] for index in picked if index < len(notes)):
+            wrapped = textwrap.wrap(line, width=57)
+            ax.text(
+                11,
+                y,
+                "\n".join(wrapped).replace("$", r"\$"),
+                va="top",
+                family="serif",
+                fontsize=12,
+                linespacing=1.4,
+                color=PENCIL,
+            )
+            y += 3.65 * len(wrapped) + 2.4
+        y += 3.2
+    ax.text(73, 8, "Agent without the directory", color=SHARED, fontsize=11, fontweight="bold")
+    for day in range(1, 5):
+        right = sum(message["right"] for message in shifts[day, "old"]["routed"])
+        top = 4 + day * 11.5
+        ax.text(73, top, f"{right}", fontsize=30, fontweight="bold", va="center")
+        ax.text(79, top + 0.6, f"of 9 right on day {day}", color=SOFT, fontsize=11, va="center")
+    return fig
+
+
 CHARTS = {
+    "notebook_page": notebook_page,
     "lift_by_day": lift_by_day,
     "notebook_fills": notebook_fills,
     "predicted_and_measured": predicted_and_measured,
