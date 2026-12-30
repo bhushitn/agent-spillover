@@ -4,20 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The control group read the notes</title>
-<meta name="description" content="What happens to an A/B test when the AI agents in both groups share a notebook.">
+<meta name="description" content="Two experiments on what happens to an A/B test when the AI agents in both groups share a notebook.">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <h1>The control group read the notes</h1>
-    <p class="deck">When AI agents share a notebook, an A/B test can miss much of a real improvement. In this experiment it missed about a third.</p>
-    <p class="setup">The setting is customer service at a fictional retailer of outdoor gear. Agents send each customer message to one of eleven departments, most of which have internal names such as Foxglove or Juniper. The upgrade is access to the company directory, which says what each department handles. In each team, one agent has the directory (treatment) and one does not (control). Step through the four days to see what they wrote to each other.</p>
+    <p class="deck">When AI agents share a notebook, an A/B test can miss a real improvement. In two experiments it missed a third and then two thirds of the gain.</p>
   </div>
 </header>
 
 <main>
   <section class="wrap stage" aria-label="A four-day test, step by step">
+    <div class="studies" role="group" aria-label="Study">
+      <button type="button" data-study="1"><b>Study 1</b> The upgrade is a company directory</button>
+      <button type="button" data-study="2"><b>Study 2</b> The upgrade is a better model</button>
+    </div>
+    <p class="setup" data-study="1">The setting is customer service at a fictional retailer of outdoor gear. Agents send each customer message to one of eleven departments, most of which have internal names such as Foxglove or Juniper. The upgrade is access to the company directory, which says what each department handles. In each team, one agent has the directory (treatment) and one does not (control). Step through the four days to see what they wrote to each other.</p>
+    <p class="setup" data-study="2" hidden>The setting is the refund desk of the same fictional retailer. For most items the desk pays less than its written rule when two facts about the parcel come together. Nobody wrote these habits down, so agents have to work them out from past decisions. In each team, one agent runs on Claude Sonnet 5.6 (treatment) and one on the smaller Claude Haiku 5.5 (control). Go from day 1 to day 2 to see what one evening of notes does.</p>
+
     <div class="controls">
       <div class="days" role="group" aria-label="Day"></div>
       <button class="play" type="button">Play the week</button>
@@ -30,47 +36,64 @@
 
     <div class="desk">
       <article class="agent old">
-        <h2>Control: no directory</h2>
+        <h2></h2>
         <p class="score"><b></b> of 9 right</p>
         <ul class="mail"></ul>
       </article>
       <div class="notebooks" tabindex="0" aria-label="What the agents wrote"></div>
       <article class="agent new">
-        <h2>Treatment: has the directory</h2>
+        <h2></h2>
         <p class="score"><b></b> of 9 right</p>
         <ul class="mail"></ul>
       </article>
     </div>
 
     <div class="verdict">
-      <p class="says"><span>Gain measured by the A/B test, average of six teams</span><b></b></p>
-      <p class="truth"><span>True gain if every agent has it</span><b></b></p>
-      <svg viewBox="0 0 560 210" role="img" aria-label="Measured lift by day against the effect of a launch"></svg>
+      <p class="says"><span></span><b></b></p>
+      <p class="truth"><span>True gain if every agent has the upgrade</span><b></b></p>
+      <svg viewBox="0 0 560 210" role="img" aria-label="Measured gain by day against the effect of a full launch"></svg>
     </div>
   </section>
 
   <section class="wrap prose">
     <h2>What happened</h2>
-    <p>The same four days ran under four conditions with the same messages. In one, no agent had the directory. In another, every agent had it. The difference between those two is the true effect of the upgrade: 75 points of accuracy.</p>
-    <p>The A/B test with separate notebooks measured 72 points. The test with one shared notebook measured 51, a shortfall of 23 points (95% interval 6 to 40). By day 3 it measured half of the true effect, and in two of the six teams no effect.</p>
+    <p>Each study ran the same four days under four conditions with the same cases. In one, no agent had the upgrade. In another, every agent had it. The difference between those two is the true effect, which a company cannot see.</p>
+    <table>
+      <thead><tr><th>Gain in accuracy, points</th><th>Study 1: directory</th><th>Study 2: better model</th></tr></thead>
+      <tbody>
+        <tr><th>True effect</th><td>75</td><td>14</td></tr>
+        <tr><th>A/B test, separate notebooks</th><td>72</td><td>18</td></tr>
+        <tr><th>A/B test, one shared notebook</th><td>51</td><td>5</td></tr>
+        <tr><th>Error of the shared test (95% interval)</th><td>-23 (-40 to -6)</td><td>-9 (-18 to -1)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>A list leaks because it can be copied</h2>
+    <p>In Study 1 the control agents of teams 5 and 6 asked for the missing information in their notes, and the treatment agent wrote out the full directory the next day. From day 3 those two tests measured no effect at all.</p>
     <figure>
       <img src="assets/study1/notebook_fills.png" alt="By day 3 about half of the hidden routes are written in the shared notebook, and agents without the directory answer about half of those messages correctly. With their own notebook they stay near one in ten." width="1680" height="960">
-      <figcaption>Accuracy of the control agents on the seven kinds of message that need the directory. Bars show how much of the directory was already in the shared notebook that morning.</figcaption>
+      <figcaption>Study 1. Accuracy of the control agents on the seven kinds of message that need the directory. Bars show how much of the directory was already in the shared notebook that morning.</figcaption>
     </figure>
+    <p>Information also went the other way. Agents with the directory made four mistakes in 864 messages, and all four followed a rule that a control agent had made up. For an example, choose Study 1, team 1 and day 3. This direction accounts for only about 2 of the 23 points.</p>
 
-    <h2>Why it happened</h2>
-    <p><strong>From treatment to control.</strong> In teams 5 and 6 the control agent asked for the missing information in its notes, and the treatment agent wrote out the full directory the next day. When every reader of a notebook already had the directory, agents recorded at most three of its seven non-obvious entries. This direction accounts for all but about 2 of the 23 points.</p>
-    <p><strong>From control to treatment.</strong> Agents with the directory made four mistakes in 864 messages. All four followed a rule that a control agent had made up. For an example, choose team 1 and day 3.</p>
+    <h2>A better model leaks through what it works out</h2>
+    <p>Nobody can copy a model into a note. In Study 2 the larger model worked out the habits of the desk on day 1 and wrote them down: 82 of 84 across the twelve teams, in three lines each. No other agent had asked it to. From day 2 the smaller model got 99.7% right with those notes, against 87% when all its colleagues were small models too. The test then measured no gain, while the better model was worth 13 points.</p>
+    <figure>
+      <img src="assets/study2/lift_by_day.png" alt="The true effect of the better model stays between 11 and 18 points. The test with a shared notebook starts at 19 points and reads zero from day 3." width="1680" height="960">
+      <figcaption>Study 2. What the better model is worth, by day. Thick lines are averages of twelve teams. Thin lines are single teams in the test with a shared notebook.</figcaption>
+    </figure>
+    <p>The gain is uneven. Three teams account for most of it, and in the other nine the smaller model did almost as well by itself.</p>
 
     <h2>What to do in a real test</h2>
     <ol>
-      <li>Give each version its own notebook while the test runs. Here that cut the error from 23 points to 3.</li>
-      <li>Read the notes before you trust the result. Look for information that only the upgraded version should have.</li>
+      <li>Give each version its own notebook while the test runs. The error went from 23 points to 3 in Study 1, and from 9 to 4 in Study 2.</li>
+      <li>Read the notes before you trust the result. Look for anything that only the upgraded version should know.</li>
+      <li>Do not read "no difference" as "no value". In Study 2 the smaller model was as good as the larger one only because it read the larger one's notes.</li>
       <li>If agents must share memory, give the upgrade to whole teams. This needs more teams and was not tested here.</li>
     </ol>
 
     <h2>Limits</h2>
-    <p>This is a pilot: six teams, one fictional company, two models from Anthropic, and an upgrade that fits in a note. The predictions were written before the first call, and one of them needed a repair to the script that reads the notes. The <a href="https://github.com/bhushitn/agent-spillover">repository</a> has the protocol, the code and all 192 replies.</p>
+    <p>One fictional company, two jobs, eighteen teams and two models from Anthropic. In both jobs the useful knowledge fits in three lines. The predictions were written down in advance. One of the four in Study 1 needed a repair to the script that reads the notes. The job in Study 2 was replaced once, before any team had run, because both models found the first one too easy. The <a href="https://github.com/bhushitn/agent-spillover">repository</a> has the protocols, the code and every reply.</p>
   </section>
 </main>
 
@@ -78,6 +101,7 @@
   <div class="wrap">Bhushit Nema. The company is fictional. The replies are real. Personal project, not affiliated with any employer.</div>
 </footer>
 <script src="assets/study1/replay.js"></script>
+<script src="assets/study2/replay.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

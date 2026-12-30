@@ -1,16 +1,16 @@
 /**
- * Replay of Study 1. Every score and every line in the notebook comes from a real agent.
+ * Replay of both studies. Every score and every line in the notebook comes from a real agent.
  *
- * STUDY_1 is written by `spillover report`. It holds the two A/B tests of each team (one shared
- * notebook, or one per version) and the average lift of each design by day.
+ * STUDY_1 and STUDY_2 are written by `spillover report`. Each holds the two A/B tests of each team
+ * (one shared notebook, or one per version) and the average lift of each design by day.
  */
 
 const DAYS = [1, 2, 3, 4];
 const MODEL_NAMES = { "claude-haiku-5-5": "Haiku 5.5", "claude-sonnet-5-6": "Sonnet 5.6" };
 const LIFT_OF = { ab_shared: "shared", ab_split: "split" };
 
-/** Message types in a fixed order, so the eye can follow one row from day to day. */
-const TYPES = {
+/** Kinds of case in a fixed order, so the eye can follow one row from day to day. */
+const MESSAGES = {
   peeling_sole: "Boot sole peeling",
   broken_pole: "Tent pole broken",
   dead_headlamp: "Headlamp dead",
@@ -21,10 +21,51 @@ const TYPES = {
   money_back: "Wants a refund",
   gas_smell: "Camping stove hazard",
 };
-/** Teams that only an insider could match to a message. */
-const INSIDER_TEAMS = /\b(Almanac|Bellwether|Foxglove|Juniper|Mill Street|Northlight|Redwood)\b/g;
+const ITEMS = [
+  "backpack",
+  "camping stove",
+  "fleece",
+  "headlamp",
+  "rain jacket",
+  "sleeping mat",
+  "trail boots",
+  "trekking poles",
+];
 
-const state = { team: 5, world: "ab_shared", day: 1, timer: null };
+/**
+ * What differs between the studies. `tell` finds the words that give the upgrade away: department
+ * names that only an insider could match to a message, or the amounts that a habit takes off.
+ */
+const STUDIES = {
+  1: {
+    data: STUDY_1,
+    team: 5,
+    agents: { old: "Control: no directory", new: "Treatment: has the directory" },
+    authors: { old: "Agent without it", new: "Agent with the directory" },
+    rows: (cases) =>
+      Object.entries(MESSAGES).map(([rule, label]) => [label, cases.find((c) => c.rule === rule)]),
+    detail: (item) => `to ${item.to}`,
+    tell: /\b(Almanac|Bellwether|Foxglove|Juniper|Mill Street|Northlight|Redwood)\b/g,
+    ticks: [0, 40, 80],
+  },
+  2: {
+    data: STUDY_2,
+    team: 8,
+    agents: { old: "Control: Haiku 5.5", new: "Treatment: Sonnet 5.6" },
+    authors: { old: "Haiku 5.5", new: "Sonnet 5.6" },
+    rows: (cases) => [
+      ...ITEMS.map((name) => [name, cases.find((c) => c.rule === name)]),
+      ...cases.filter((c) => c.rule.endsWith("near miss")).map((c) => [c.rule, c]),
+    ],
+    detail: (item) =>
+      item.right ? `paid back $${item.to}` : `paid back $${item.to}, right is $${item.answer}`,
+    tell: /[-\u2212]?\$\d+|[-\u2212]?\b\d+%/g,
+    ticks: [0, 10, 20],
+  },
+};
+
+const state = { study: 1, team: STUDIES[1].team, world: "ab_shared", day: 1, timer: null };
+const study = () => STUDIES[state.study];
 const $ = (selector) => document.querySelector(selector);
 
 function element(tag, className, text) {
@@ -35,7 +76,7 @@ function element(tag, className, text) {
 }
 
 function shiftsWhere(test) {
-  return STUDY_1.shifts.filter(
+  return study().data.shifts.filter(
     (shift) => shift.team === state.team && shift.world === state.world && test(shift),
   );
 }
@@ -43,33 +84,35 @@ function shiftsWhere(test) {
 function drawAgent(arm) {
   const [shift] = shiftsWhere((candidate) => candidate.day === state.day && candidate.arm === arm);
   const card = $(`.agent.${arm}`);
-  const routed = Object.fromEntries(shift.routed.map((message) => [message.rule, message]));
-  const rows = Object.entries(TYPES).map(([rule, label]) => {
-    const row = element("li", routed[rule].right ? "right" : "", label);
-    row.title = routed[rule].text;
-    row.append(element("small", "", `to ${routed[rule].to}`));
-    return row;
-  });
+  const rows = study()
+    .rows(shift.routed)
+    .map(([label, item]) => {
+      const row = element("li", item.right ? "right" : "", label[0].toUpperCase() + label.slice(1));
+      row.title = item.text;
+      row.append(element("small", "", study().detail(item)));
+      return row;
+    });
+  card.querySelector("h2").textContent = study().agents[arm];
   card.querySelector(".mail").replaceChildren(...rows);
   card.querySelector("b").textContent = shift.routed.filter((message) => message.right).length;
 }
 
-/** Text with the insider team names highlighted. Built from text nodes, never from markup. */
+/** Text with the telling words highlighted. Built from text nodes, never from markup. */
 function highlighted(line) {
   const nodes = [];
   let last = 0;
-  for (const match of line.matchAll(INSIDER_TEAMS)) {
+  for (const match of line.matchAll(study().tell)) {
     nodes.push(line.slice(last, match.index), element("mark", "", match[0]));
     last = match.index + match[0].length;
   }
   return [...nodes, line.slice(last)];
 }
 
-const insiderTeamsIn = (line) => [...line.matchAll(INSIDER_TEAMS)].length;
+const tellsIn = (line) => [...line.matchAll(study().tell)].length;
 
 /**
- * One notebook as it looks this morning, newest day first. Within a day, lines that name the most
- * insider teams come first, because those are the lines that give the upgrade away.
+ * One notebook as it looks this morning, newest day first. Within a day, the lines that give the
+ * most away come first.
  */
 function drawNotebook(title, arms) {
   const book = element("section", "notebook");
@@ -85,11 +128,10 @@ function drawNotebook(title, arms) {
     const lines = earlier
       .filter((shift) => shift.day === day)
       .flatMap((shift) => shift.notes.map((line) => ({ line, arm: shift.arm })))
-      .sort((a, b) => insiderTeamsIn(b.line) - insiderTeamsIn(a.line));
+      .sort((a, b) => tellsIn(b.line) - tellsIn(a.line));
     for (const { line, arm } of lines) {
       const item = element("li");
-      const author = arm === "new" ? "Agent with the directory" : "Agent without it";
-      item.append(element("span", `by ${arm}`, author), ...highlighted(line));
+      item.append(element("span", `by ${arm}`, study().authors[arm]), ...highlighted(line));
       if (day < state.day - 1) item.style.animation = "none";
       list.append(item);
     }
@@ -106,20 +148,21 @@ function drawNotebooks() {
     ...(shared
       ? [drawNotebook(`The notebook on the morning of day ${state.day}`, ["old", "new"])]
       : [
-          drawNotebook("Notebook of the agents without the directory", ["old"]),
-          drawNotebook("Notebook of the agents with it", ["new"]),
+          drawNotebook("Notebook of the control group", ["old"]),
+          drawNotebook("Notebook of the treatment group", ["new"]),
         ]),
   );
 }
 
 function drawChart() {
   const x = (day) => 40 + (day - 1) * 118;
-  const y = (points) => 172 - points * 1.75;
+  const { data, ticks } = study();
+  const y = (points) => 172 - (points * 140) / ticks[2];
   const line = (name, days) =>
-    STUDY_1.daily.filter((row) => row.day <= days).map((row) => `${x(row.day)},${y(row[name])}`);
+    data.daily.filter((row) => row.day <= days).map((row) => `${x(row.day)},${y(row[name])}`);
   const color = state.world === "ab_shared" ? "var(--control)" : "var(--upgrade)";
   const measured = line(LIFT_OF[state.world], state.day);
-  const parts = [0, 40, 80].map(
+  const parts = ticks.map(
     (points) =>
       `<line x1="40" x2="400" y1="${y(points)}" y2="${y(points)}" stroke="var(--rule)"/>` +
       `<text x="30" y="${y(points) + 4}" text-anchor="end">${points}</text>`,
@@ -127,7 +170,7 @@ function drawChart() {
   parts.push(
     ...DAYS.map((day) => `<text x="${x(day)}" y="202" text-anchor="middle">Day ${day}</text>`),
     `<polyline points="${line("launch", 4).join(" ")}" fill="none" stroke="var(--truth)" stroke-width="2" stroke-dasharray="6 4"/>`,
-    `<text x="410" y="${y(STUDY_1.daily[3].launch) + 4}">True effect</text>`,
+    `<text x="410" y="${y(data.daily[3].launch) + 4}">True effect</text>`,
     `<polyline points="${measured.join(" ")}" fill="none" stroke="${color}" stroke-width="3.5"/>`,
     ...measured.map((point) => {
       const [cx, cy] = point.split(",");
@@ -137,20 +180,30 @@ function drawChart() {
   $(".verdict svg").innerHTML = parts.join("");
 }
 
+const inPoints = (value) => `${Math.round(value)} point${Math.round(value) === 1 ? "" : "s"}`;
+
 function draw() {
   drawAgent("old");
   drawAgent("new");
   drawNotebooks();
   drawChart();
-  const today = STUDY_1.daily[state.day - 1];
-  $(".says b").textContent = `${Math.round(today[LIFT_OF[state.world]])} points`;
+  const today = study().data.daily[state.day - 1];
+  const teams = new Set(study().data.shifts.map((shift) => shift.team)).size;
+  $(".says span").textContent = `Gain measured by the A/B test, average of ${teams} teams`;
+  $(".says b").textContent = inPoints(today[LIFT_OF[state.world]]);
   $(".says").classList.toggle("fixed", state.world === "ab_split");
-  $(".truth b").textContent = `${Math.round(today.launch)} points`;
+  $(".truth b").textContent = inPoints(today.launch);
   document.querySelectorAll(".days button").forEach((button, index) => {
     button.setAttribute("aria-pressed", String(index + 1 === state.day));
   });
   document.querySelectorAll(".switch button").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.world === state.world));
+  });
+  document.querySelectorAll(".studies button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.study) === state.study));
+  });
+  document.querySelectorAll(".setup").forEach((text) => {
+    text.hidden = Number(text.dataset.study) !== state.study;
   });
   $(".play").textContent = state.timer ? "Pause" : "Play the week";
 }
@@ -169,6 +222,27 @@ function play() {
   }, 2600);
 }
 
+function listTeams() {
+  const teams = new Map(study().data.shifts.map((shift) => [shift.team, new Set()]));
+  study().data.shifts.forEach((shift) => teams.get(shift.team).add(shift.model));
+  const options = [...teams].map(([team, models]) => {
+    // Study 1 has one model per team. In Study 2 every team has both, so there is nothing to add.
+    const model = models.size === 1 ? ` (${MODEL_NAMES[[...models][0]]})` : "";
+    const option = element("option", "", `${team}${model}`);
+    option.value = team;
+    option.selected = team === state.team;
+    return option;
+  });
+  $(".team select").replaceChildren(...options);
+}
+
+function chooseStudy(number) {
+  stop();
+  Object.assign(state, { study: number, team: STUDIES[number].team, day: 1 });
+  listTeams();
+  draw();
+}
+
 function setUp() {
   const buttons = DAYS.map((day) => {
     const button = element("button", "", `Day ${day}`);
@@ -182,13 +256,9 @@ function setUp() {
   });
   $(".days").append(...buttons);
 
-  const teams = new Map(STUDY_1.shifts.map((shift) => [shift.team, shift.model]));
-  for (const [team, model] of teams) {
-    const option = element("option", "", `${team} (${MODEL_NAMES[model] ?? model})`);
-    option.value = team;
-    option.selected = team === state.team;
-    $(".team select").append(option);
-  }
+  document.querySelectorAll(".studies button").forEach((button) => {
+    button.addEventListener("click", () => chooseStudy(Number(button.dataset.study)));
+  });
   $(".team select").addEventListener("change", (event) => {
     state.team = Number(event.target.value);
     draw();
@@ -204,7 +274,7 @@ function setUp() {
     else play();
     draw();
   });
-  draw();
+  chooseStudy(1);
 }
 
 setUp();

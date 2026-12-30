@@ -79,3 +79,11 @@ This also asks the question better. Nobody can copy a better model into a note. 
 3. The test with separate notebooks lands within 10 points of the launch effect. (Before: 7.) Separate notebooks also halve the number of colleagues that an agent can learn from, which may matter more in this job.
 
 **What stays.** Models, effort, worlds, days, teams, notebook wording, measures, the way we read the main result, and the rules for the run. The planning simulation gives nearly the same precision on the new desk: intervals about 6 points wide on each side, a shortfall of 11 points found in 48 of 50 simulated studies, one of 6 points in about half. With no leak, the interval stayed within 10 points of zero in 70% of them.
+
+### Note on timing. 30 December 2026, after the run
+
+The second check picked the level "two facts". Haiku 5.5 got 50% right and Sonnet 5.6 100%, 18 parcels each.
+
+This version of the protocol was committed before the second check. It went public on GitHub while day 1 was running, later than planned. Day 2 started after that. On day 1 every notebook is empty and both A/B tests are the same by design, so no result about the leak existed when the text went public. The size of the gain (prediction 1) was partly visible in the check.
+
+All 384 shifts were saved. No reply was unreadable and none was asked for twice.
