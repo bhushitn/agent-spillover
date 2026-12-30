@@ -75,7 +75,7 @@ The tests plant a known effect in scripted agents and check that the analysis re
 
 ## Limits
 
-One fictional company, four days, two models from Anthropic. The upgrade is a list, which fits in a note, so it leaks more easily than better reasoning would. Every agent was offered three lines in the notebook each day and invited to write what would help whoever works there next, which encourages sharing. Agents given an identical prompt share one reply, so the four conditions start from the same first day (192 shifts, 167 calls). The calls went through a page on claude.ai, which adds framing of its own around each prompt.
+One fictional company, four days, two models from Anthropic. The upgrade is a list, which fits in a note, so it leaks more easily than better reasoning would. Every agent was offered three lines in the notebook each day and invited to write what would help whoever works there next, which encourages sharing. Agents given an identical prompt share one reply, so the four conditions start from the same first day (192 shifts, 167 calls).
 
 ## Related work
 
