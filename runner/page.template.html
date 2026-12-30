@@ -53,6 +53,7 @@ h2{font-size:21px;letter-spacing:-.01em;margin:34px 0 6px}
 <p>Each box is one agent and shows how many of nine messages it routed right. Blue underline: has the internal directory. Red: does not.</p>
 <div id="teams"></div>
 </main>
+<script id="plan" type="application/json">/*PLAN*/</script>
 <script>
 {
 const $=i=>document.getElementById(i),WORLDS=[["ab_shared","Test, shared notes"],["ab_split","Test, own notes"],["all_old","Everyone old"],["all_new","Everyone new"]];
@@ -142,7 +143,7 @@ function draw(){
   chart();
 }
 (async()=>{
-  const data=await(await fetch("plan.json")).json();plan=data.shifts;set=data.settings;draw();
+  const data=JSON.parse($("plan").textContent);plan=data.shifts;set=data.settings;draw();
   [db,sample]=await Promise.all([claude.use("db"),claude.use("sample")]);
   if(db){const snap=await Promise.race([db.collection("replies").limit(500).get(),wait(15000)]);if(snap)for(const d of snap.docs){const s=plan.find(x=>x.id===d.id),r=d.data();if(s&&r)try{done[s.id]=parse(r.raw,s)}catch{}}}
   draw();

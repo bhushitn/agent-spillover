@@ -1,11 +1,13 @@
-"""Write the pilot's schedule as JSON, so the browser runner sends exactly the prompts we score.
+"""Build the page that runs the pilot, with the exact prompts that Python would send.
 
-Usage: python runner/export_plan.py > runner/plan.json
+Usage: python runner/build_page.py runner/page.html
 """
 
 from __future__ import annotations
 
 import json
+import sys
+from pathlib import Path
 
 from spillover.briefs import EMPTY_NOTEBOOK, MAX_NOTE_LINES, NOTEBOOK_SLOT, brief_template
 from spillover.design import make_plan
@@ -20,7 +22,8 @@ PILOT_TEAMS = {
 }
 
 
-def main() -> None:
+def schedule() -> dict[str, object]:
+    """Every shift of the pilot, with its brief, notebook and answer key."""
     shifts = [
         {
             "id": shift.shift_id,
@@ -38,7 +41,14 @@ def main() -> None:
         for shift in make_plan(team).shifts
     ]
     settings = {"slot": NOTEBOOK_SLOT, "empty": EMPTY_NOTEBOOK, "maxNotes": MAX_NOTE_LINES}
-    print(json.dumps({"settings": settings, "shifts": shifts}, ensure_ascii=False))
+    return {"settings": settings, "shifts": shifts}
+
+
+def main() -> None:
+    template = Path(__file__).with_name("page.template.html").read_text(encoding="utf-8")
+    # An escaped "<" keeps the browser from ever reading a prompt as markup.
+    plan = json.dumps(schedule(), ensure_ascii=False).replace("<", "\\u003c")
+    Path(sys.argv[1]).write_text(template.replace("/*PLAN*/", plan), encoding="utf-8")
 
 
 if __name__ == "__main__":
