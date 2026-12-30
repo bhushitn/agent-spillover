@@ -2,6 +2,8 @@
 
 Written on 30 December 2026, before any model call of Study 2.
 
+**The job and two of the predictions were replaced after the first difficulty check, before any team was run. See Change 1 at the end. The sections up to there are the original text.**
+
 Study 1 tested an upgrade that is a list of answers. A list can be copied into a note, so it is the easiest kind of upgrade to leak. Study 2 asks whether the same thing happens when the upgrade is a better model.
 
 ## Question
@@ -56,4 +58,24 @@ One made-up job, two models from one company, four days, and notes of three line
 
 ## Changes after the first call
 
-None so far.
+### Change 1: a new job. 30 December 2026, after the first difficulty check, before the second
+
+**What happened.** Both models got all 108 parcels right, at every level. There was no gap, so the rule picked no level and the study did not start. The parcels were too easy: every rule was printed in the prompt, and both models can follow ten printed rules. The replies are in `data/study2/check1.jsonl`, and `python -m spillover.difficulty data/study2` scores them. No team was run, so nothing is known yet about the leak.
+
+**What we change.** One thing, the job. It is a large change. It is still the refund desk of the same shop, with nine parcels a shift and one right amount for each. The rules that matter are no longer printed. The written rule is two lines long: an unused item gets back the full price, a used item half. For seven of the eight items the desk also has a habit that takes off a fixed amount or a percentage when certain facts come together. The prompt shows past decisions that follow these habits, and the agent has to work them out. The code is in `src/spillover/habits.py`.
+
+This also asks the question better. Nobody can copy a better model into a note. Anybody can copy what it worked out.
+
+**How we know that each parcel has one right answer.** The prompt says that the simplest habit that fits the past decisions is the right one. A pile is used only if every simplest rule that fits gives the same amount for each parcel. A second solver, written separately, reads only the prompt and must agree (`tests/test_habits.py`). The written rule alone gets two of nine parcels right.
+
+**Desks.** Each of the twelve teams works at a desk with its own habits, drawn at random, so a result cannot hang on one set of habits.
+
+**Second difficulty check.** Four levels: a habit depends on one fact, on two facts, on one fact and a limit on price or day, or on two facts and a limit. Two piles per level and both models, which makes the 16 calls that were left. The rule for picking a level stays as it was. If no level fits, we stop and report that.
+
+**Predictions.** The first stays. The second and third are replaced, because they were made for a job in which notes could only repeat printed rules.
+
+1. The better model is worth at least 10 points in a full launch.
+2. The test with a shared notebook falls short by at least a fifth of the launch effect. (Before: by a smaller share than 31%.)
+3. The test with separate notebooks lands within 10 points of the launch effect. (Before: 7.) Separate notebooks also halve the number of colleagues that an agent can learn from, which may matter more in this job.
+
+**What stays.** Models, effort, worlds, days, teams, notebook wording, measures, the way we read the main result, and the rules for the run. The planning simulation gives nearly the same precision on the new desk: intervals about 6 points wide on each side, a shortfall of 11 points found in 48 of 50 simulated studies, one of 6 points in about half. With no leak, the interval stayed within 10 points of zero in 70% of them.

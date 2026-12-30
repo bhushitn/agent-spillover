@@ -63,7 +63,8 @@ pip install -e ".[live]" && spillover run --study 1 --teams 1 --log /tmp/live.js
 | Where | What |
 | --- | --- |
 | `src/spillover/routing.py` | Study 1's job: the shop, its teams and its messages |
-| `src/spillover/refunds.py` | Study 2's job: the refund rules, the parcels and the answer key |
+| `src/spillover/habits.py` | Study 2's job: a refund desk with unwritten habits, and the search that proves each answer |
+| `src/spillover/refunds.py` | Study 2's first job, with printed rules. Too easy, kept for the record |
 | `src/spillover/studies.py` | What is fixed before a study runs: teams, seed, models |
 | `src/spillover/design.py` | The four worlds and who sits where |
 | `src/spillover/briefs.py` | The exact prompt, and how replies are read |
@@ -79,7 +80,9 @@ The tests plant a known effect in scripted agents and check that the analysis re
 
 ## Study 2: a better model
 
-Study 1's upgrade is a list, and a list fits in a note. Study 2 asks whether the leak also happens when the upgrade is a better model. Both versions read the same rules and work out refunds that have one right amount. The plan, the predictions and the rule for reading the result are in [protocols/study2.md](protocols/study2.md). The study has not run yet.
+Study 1's upgrade is a list, and a list fits in a note. Nobody can copy a better model into a note, but its colleagues can copy what it works out. Study 2 asks whether that is enough to spoil the test. The control group runs on Claude Haiku 5.5 and the treatment group on Claude Sonnet 5.6, with the same prompt.
+
+The first version of the task was too easy: in a check before the study, both models got every answer right, so there was no gain to measure. The second version replaces printed rules with habits that agents have to work out from past decisions. The plan, the predictions and every change are in [protocols/study2.md](protocols/study2.md). The study itself has not run yet.
 
 ## Limits
 
