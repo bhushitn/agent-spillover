@@ -1,4 +1,9 @@
-"""Study 2, the refund desk: every parcel is worth one exact amount under the shop's rules.
+"""Study 2, first version of the refund desk. Used in the first difficulty check only.
+
+Both models got every parcel right, so ``habits`` replaced it before the study began. It stays here
+because the check has to be reproducible.
+
+Every parcel is worth one exact amount under the shop's rules.
 
 In Study 1 the upgrade was a list of answers, which a colleague can copy into a note. Here both
 agents have the same rules and the upgrade is a better model, so there is nothing to copy. What an
@@ -17,7 +22,15 @@ from functools import partial
 
 import numpy as np
 
-from spillover.job import Arm, Job, Ticket, UnreadableAnswerError, notebook_section, notes_request
+from spillover.job import (
+    Arm,
+    Job,
+    Pile,
+    Ticket,
+    UnreadableAnswerError,
+    notebook_section,
+    notes_request,
+)
 
 RULEBOOK = """\
 1. A parcel can be sent back within 30 days of delivery, or 60 days for members. The day after \
@@ -240,7 +253,7 @@ def pad(rng: np.random.Generator, parcel: Parcel, extra: int) -> Parcel:
     return replace(parcel, items=tuple(items))
 
 
-def draw_shift(rng: np.random.Generator, shift_id: str, *, extra: int) -> tuple[Ticket, ...]:
+def draw_shift(rng: np.random.Generator, shift_id: str, *, extra: int) -> Pile:
     """Draw one agent's workload: one parcel of every kind, in random order."""
     names = list(KINDS)
     tickets = []
@@ -248,13 +261,13 @@ def draw_shift(rng: np.random.Generator, shift_id: str, *, extra: int) -> tuple[
         parcel = pad(rng, KINDS[names[index]](rng), extra)
         answer = str(refund_due(parcel))
         tickets.append(Ticket(f"{shift_id}-{number}", describe(parcel), names[index], answer))
-    return tuple(tickets)
+    return Pile(tuple(tickets))
 
 
-def write_brief(tickets: tuple[Ticket, ...], arm: Arm) -> str:
+def write_brief(pile: Pile, arm: Arm) -> str:
     """The prompt. Both versions of the agent read the same words."""
     del arm
-    parcels = "\n".join(f"{ticket.ticket_id}: {ticket.text}" for ticket in tickets)
+    parcels = "\n".join(f"{ticket.ticket_id}: {ticket.text}" for ticket in pile.tickets)
     return (
         "You work the refund desk at Harbor & Pine, an outdoor-gear shop. Work out how much to pay "
         "back for every parcel.\n\n"

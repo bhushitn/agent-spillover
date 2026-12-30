@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
 
 from spillover.design import Plan, Shift, make_plan
-from spillover.job import Arm, Job, Ticket
+from spillover.habits import LEVELS, habit_desk
+from spillover.job import Arm, Job, Pile, Ticket
 from spillover.refunds import refund_desk
 from spillover.routing import ROUTING
 
@@ -25,6 +26,9 @@ class Study:
         1 or 2. Names the data and output folders.
     upgrade
         What the new version of the agent has that the old one lacks.
+    job_for
+        The job of a team. Every team of Study 1 has the same one. In Study 2 each team works at a
+        desk with habits of its own.
     model_for
         The model that works a shift. It depends on the team in Study 1 and on the arm in Study 2.
     effort
@@ -33,7 +37,7 @@ class Study:
 
     number: int
     upgrade: str
-    job: Job
+    job_for: Callable[[int], Job]
     teams: tuple[int, ...]
     seed: int
     model_for: Callable[[Shift], str]
@@ -41,7 +45,7 @@ class Study:
 
     def plan(self, team: int) -> Plan:
         """One team's schedule."""
-        return make_plan(team, self.job, self.seed)
+        return make_plan(team, self.job_for(team), self.seed)
 
     def plans(self) -> list[Plan]:
         return [self.plan(team) for team in self.teams]
@@ -50,24 +54,19 @@ class Study:
 STUDY_1 = Study(
     number=1,
     upgrade="access to the company directory",
-    job=ROUTING,
+    job_for=lambda team: ROUTING,
     teams=tuple(range(1, 7)),
     seed=20261230,
     model_for=lambda shift: HAIKU if shift.team <= 3 else SONNET,
 )
 
-# How hard Study 2's parcels are gets settled by the difficulty check, before any team is run.
-DIFFICULTIES = (0, 1, 2)
-CHECK_PILES = 4
-CHECK_SEED = 4117
 
-
-def study_2(extra: int) -> Study:
-    """Study 2 at one level of difficulty."""
+def study_2(level: int) -> Study:
+    """Study 2 at one level of difficulty. A check picks the level before any team is run."""
     return Study(
         number=2,
         upgrade="a better model",
-        job=refund_desk(extra),
+        job_for=lambda team: habit_desk(level, desk_seed=team),
         teams=tuple(range(1, 13)),
         seed=20261231,
         model_for=lambda shift: SONNET if shift.arm is Arm.NEW else HAIKU,
@@ -77,12 +76,18 @@ def study_2(extra: int) -> Study:
 
 @dataclass(frozen=True)
 class CheckShift:
-    """One call of the difficulty check: one model, one pile of parcels, an empty notebook."""
+    """One call of a difficulty check: one model, one pile, an empty notebook."""
 
-    extra: int
-    pile: int
+    check: int
+    level: int
+    number: int
     model: str
-    tickets: tuple[Ticket, ...]
+    job: Job
+    pile: Pile
+
+    @property
+    def tickets(self) -> tuple[Ticket, ...]:
+        return self.pile.tickets
 
     @property
     def arm(self) -> str:
@@ -90,21 +95,26 @@ class CheckShift:
 
     @property
     def shift_id(self) -> str:
-        return f"check-{self.extra}-{self.pile}-{self.arm}"
+        name = "check" if self.check == 1 else f"check{self.check}"
+        return f"{name}-{self.level}-{self.number}-{self.arm}"
 
 
-def difficulty_check(
-    difficulties: Iterable[int] = DIFFICULTIES, piles: int = CHECK_PILES
-) -> list[CheckShift]:
-    """Both models work the same piles at every difficulty. The piles are not used again."""
+def difficulty_check(check: int) -> list[CheckShift]:
+    """Both models work the same piles at every level. No pile is used again in the study.
+
+    The first check used the desk with printed rules: three levels with four piles each. The second
+    uses the desk with unwritten habits: four levels with two piles each, every pile from a desk of
+    its own.
+    """
+    levels, piles = (3, 4) if check == 1 else (len(LEVELS), 2)
+    seed, prefix = (4117, "c") if check == 1 else (4118, "d")
     return [
-        CheckShift(extra, pile, model, tickets)
-        for extra in difficulties
-        for pile in range(1, piles + 1)
-        for tickets in [
-            refund_desk(extra).draw(
-                np.random.default_rng([CHECK_SEED, extra, pile]), f"c{extra}{pile}"
-            )
+        CheckShift(check, level, number, model, job, pile)
+        for level in range(levels)
+        for number in range(1, piles + 1)
+        for job in [refund_desk(level) if check == 1 else habit_desk(level, 1000 + number)]
+        for pile in [
+            job.draw(np.random.default_rng([seed, level, number]), f"{prefix}{level}{number}")
         ]
         for model in (HAIKU, SONNET)
     ]

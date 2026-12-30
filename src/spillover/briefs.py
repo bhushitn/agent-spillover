@@ -28,7 +28,7 @@ class Answer:
 
 def brief_template(shift: Shift) -> str:
     """The brief for one shift, with a slot where the notebook goes."""
-    return shift.job.brief(shift.tickets, shift.arm)
+    return shift.job.brief(shift.pile, shift.arm)
 
 
 def notebook_text(lines: Sequence[str]) -> str:

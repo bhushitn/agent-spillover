@@ -24,7 +24,7 @@ from enum import StrEnum
 
 import numpy as np
 
-from spillover.job import Arm, Job, Ticket
+from spillover.job import Arm, Job, Pile, Ticket
 
 
 class World(StrEnum):
@@ -44,8 +44,12 @@ class Shift:
     desk: int
     arm: Arm
     notebook: str
-    tickets: tuple[Ticket, ...]
+    pile: Pile
     job: Job
+
+    @property
+    def tickets(self) -> tuple[Ticket, ...]:
+        return self.pile.tickets
 
     @property
     def shift_id(self) -> str:

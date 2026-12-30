@@ -115,7 +115,7 @@ async function runDay(){
         const r=await ask(prompt,shifts[0],ctl.signal);
         for(const s of shifts){
           const row={shift_id:s.id,model:s.model,raw:r.raw,brief:prompt,attempts:r.attempts,shared_with:shifts[0].id,saved_at:new Date().toISOString()};
-          await db.doc((check?"check/":set.collection+"/")+s.id).set(row);done[s.id]=parse(r.raw,s);
+          await db.doc((check?"check2/":set.collection+"/")+s.id).set(row);done[s.id]=parse(r.raw,s);
         }
         ok++;say(ok+" of "+total+" calls.");draw();
       }catch(e){bad=bad||e}
@@ -152,7 +152,6 @@ function chart(){
 }
 const row=(name,cells,end="")=>`<div class="row"><span>${name}</span>${cells.join("")}<span>${end}</span></div>`;
 const box=x=>`<div class="cell ${x.arm}">${done[x.id]?done[x.id].score:""}</div>`;
-const NAMES=["The parcel alone","One extra item","Extra items, one kept, and a code"];
 // Percent right for one level and version, or null while some piles are missing.
 function percent(extra,arm){
   const s=data.stages.check.filter(x=>x.team===+extra&&x.arm===arm);
@@ -180,8 +179,8 @@ async function choose(){
 }
 function drawLevels(){
   $("checked").hidden=!data.stages.check;if(!data.stages.check)return;
-  $("verdict").textContent=!check?"The fixed rule picked this level: "+NAMES[level].toLowerCase()+". The study below uses it.":!nextDay()?"No level fits the fixed rule, so the study does not start. Go back to the chat.":"Both models work the same parcels at three levels. A rule that was fixed in advance then picks the level for the study.";
-  $("levels").innerHTML=NAMES.map((name,extra)=>`<div class="team"><h3>${name}</h3>`+["old","new"].map(arm=>{
+  $("verdict").textContent=!check?"The fixed rule picked this level: "+set.levels[level].toLowerCase()+". The study below uses it.":!nextDay()?"No level fits the fixed rule, so the study does not start. Go back to the chat.":"Both models work the same parcels at four levels. A rule that was fixed in advance then picks the level for the study.";
+  $("levels").innerHTML=set.levels.map((name,extra)=>`<div class="team"><h3>${name}</h3>`+["old","new"].map(arm=>{
     const m=data.stages.check.filter(x=>x.team===extra&&x.arm===arm),p=percent(extra,arm);
     return row(LABEL[m[0].model],m.map(x=>`<div class="day">${box(x)}</div>`),p===null?"":Math.round(p)+"%");
   }).join("")+`</div>`).join("");
@@ -206,10 +205,10 @@ function draw(){
 (async()=>{
   data=JSON.parse($("plan").textContent);set=data.settings;check="check"in data.stages;plan=data.stages[check?"check":"study"];
   $("title").textContent=set.title;
-  $("intro").textContent=(check?"First a difficulty check of 24 calls, then twelve small teams of agents that work for four days. That is five presses and at most 360 calls. Publish the protocol before the first press.":"Six small teams of agents work for four days. Each press runs one day.")+" The first press opens a Claude prompt that asks whether this page may use your plan. The calls count toward your plan.";
+  $("intro").textContent=(check?"The first refund desk was too easy: both models got every parcel right. This one has habits that nobody wrote down, and agents have to work them out from past decisions. First comes a difficulty check of 16 calls, then twelve small teams that work for four days. That is five presses and at most 352 calls. Publish the changed protocol before the first press.":"Six small teams of agents work for four days. Each press runs one day.")+" The first press opens a Claude prompt that asks whether this page may use your plan. The calls count toward your plan.";
   draw();
   [db,sample]=await Promise.all([claude.use("db"),claude.use("sample")]);
-  await load(check?"check":set.collection);
+  await load(check?"check2":set.collection);
   if(check&&!nextDay())await choose();
   draw();
 })().catch(e=>say("Could not load the plan: "+(e.message||e)));

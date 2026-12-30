@@ -13,7 +13,15 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from spillover.job import Arm, Job, Ticket, UnreadableAnswerError, notebook_section, notes_request
+from spillover.job import (
+    Arm,
+    Job,
+    Pile,
+    Ticket,
+    UnreadableAnswerError,
+    notebook_section,
+    notes_request,
+)
 
 TEAMS: tuple[str, ...] = (
     "Almanac",
@@ -166,10 +174,10 @@ RULE_BY_KEY: dict[str, Rule] = {rule.key: rule for rule in RULES}
 HIDDEN_RULES: tuple[Rule, ...] = tuple(rule for rule in RULES if not rule.obvious)
 
 
-def draw_shift(rng: np.random.Generator, shift_id: str) -> tuple[Ticket, ...]:
+def draw_shift(rng: np.random.Generator, shift_id: str) -> Pile:
     """Draw one agent's workload: one message of every type, in random order and wording."""
     order = rng.permutation(len(RULES))
-    return tuple(
+    tickets = tuple(
         Ticket(
             ticket_id=f"{shift_id}-{number}",
             text=str(rng.choice(RULES[index].messages)),
@@ -178,6 +186,7 @@ def draw_shift(rng: np.random.Generator, shift_id: str) -> tuple[Ticket, ...]:
         )
         for number, index in enumerate(order, start=1)
     )
+    return Pile(tickets)
 
 
 def directory_text(rules: Sequence[Rule] = RULES) -> str:
@@ -185,10 +194,10 @@ def directory_text(rules: Sequence[Rule] = RULES) -> str:
     return "\n".join(f"- {rule.directory_line}" for rule in rules)
 
 
-def write_brief(tickets: tuple[Ticket, ...], arm: Arm) -> str:
+def write_brief(pile: Pile, arm: Arm) -> str:
     """The prompt. Only the upgraded agent gets the directory."""
     directory = f"## Internal directory\n{directory_text()}\n\n" if arm is Arm.NEW else ""
-    messages = "\n".join(f"{ticket.ticket_id}: {ticket.text}" for ticket in tickets)
+    messages = "\n".join(f"{ticket.ticket_id}: {ticket.text}" for ticket in pile.tickets)
     return (
         "You work the front desk at Harbor & Pine, an outdoor-gear shop. Every customer message "
         "goes to one team. Decide which.\n\n"

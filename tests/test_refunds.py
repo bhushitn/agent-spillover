@@ -1,20 +1,14 @@
-"""The refund desk is only useful if every parcel really has one right answer."""
+"""The desk with printed rules: every parcel has one right answer."""
 
-import json
 import re
 from datetime import date, datetime
 from fractions import Fraction
 
 import numpy as np
-import pandas as pd
 import pytest
 
-from spillover.briefs import render_brief
-from spillover.difficulty import choose_difficulty, difficulty_table
-from spillover.job import Arm, UnreadableAnswerError
+from spillover.job import UnreadableAnswerError
 from spillover.refunds import KINDS, Item, Parcel, clean_amount, refund_desk, refund_due
-from spillover.runner import Reply
-from spillover.studies import DIFFICULTIES, HAIKU, SONNET, difficulty_check, study_2
 
 
 def refund_from_text(text: str) -> Fraction:
@@ -49,10 +43,10 @@ def refund_from_text(text: str) -> Fraction:
     return max(total - label, Fraction(0))
 
 
-@pytest.mark.parametrize("extra", DIFFICULTIES)
+@pytest.mark.parametrize("extra", (0, 1, 2))
 def test_two_answer_keys_agree(extra):
     for seed in range(150):
-        for ticket in refund_desk(extra).draw(np.random.default_rng([extra, seed]), "m"):
+        for ticket in refund_desk(extra).draw(np.random.default_rng([extra, seed]), "m").tickets:
             assert refund_from_text(ticket.text) == int(ticket.answer), ticket.text
 
 
@@ -83,7 +77,7 @@ def test_worked_examples(case, due):
 
 
 def test_every_pile_holds_one_parcel_of_every_kind():
-    pile = refund_desk(1).draw(np.random.default_rng(3), "m")
+    pile = refund_desk(1).draw(np.random.default_rng(3), "m").tickets
     assert sorted(ticket.rule_key for ticket in pile) == sorted(KINDS)
 
 
@@ -98,56 +92,3 @@ def test_amounts_are_read_as_numbers(given, read):
 def test_words_are_not_amounts(given):
     with pytest.raises(UnreadableAnswerError, match="not an amount"):
         clean_amount(given)
-
-
-def test_both_versions_read_the_same_words():
-    """The upgrade is the model alone, so nothing in the prompt may give it away."""
-    study = study_2(1)
-    shifts = study.plan(1).shifts
-    briefs = {}
-    for shift in shifts:
-        briefs.setdefault((shift.day, shift.desk), set()).add(render_brief(shift, []))
-    assert all(len(versions) == 1 for versions in briefs.values())
-    assert {(shift.arm, study.model_for(shift)) for shift in shifts} == {
-        (Arm.OLD, HAIKU),
-        (Arm.NEW, SONNET),
-    }
-
-
-def test_the_difficulty_check_is_paired_and_apart_from_the_study():
-    check = difficulty_check()
-    assert len(check) == 24
-    piles = {(shift.extra, shift.pile): shift.tickets for shift in check}
-    assert all(shift.tickets == piles[shift.extra, shift.pile] for shift in check)
-    seen = {ticket.text for shift in check for ticket in shift.tickets}
-    for extra in DIFFICULTIES:
-        used = {t.text for plan in study_2(extra).plans() for s in plan.shifts for t in s.tickets}
-        assert len(seen & used) < 5
-
-
-def test_the_difficulty_check_is_scored_against_the_answer_key():
-    replies = []
-    for shift in difficulty_check():
-        wrong = 0 if shift.model == SONNET else 3 * shift.extra
-        amounts = {
-            ticket.ticket_id: int(ticket.answer) + (1 if number < wrong else 0)
-            for number, ticket in enumerate(shift.tickets)
-        }
-        raw = json.dumps({"decisions": amounts, "notes": []})
-        replies.append(Reply(shift.model, shift.shift_id, raw))
-    table = difficulty_table(replies)
-    assert table["gap"].tolist() == pytest.approx([0, 100 / 3, 200 / 3])
-    assert choose_difficulty(table) == 2
-
-
-@pytest.mark.parametrize(
-    ("old", "new", "choice"),
-    [
-        ([90, 60, 40], [100, 90, 80], 2),  # the largest gap wins
-        ([60, 60, 20], [90, 90, 95], 0),  # a tie goes to the easier level, 20% is too low
-        ([90, 50, 40], [100, 74, 70], None),  # small gap, then two levels too hard for the new one
-    ],
-)
-def test_the_rule_for_choosing_a_level(old, new, choice):
-    table = pd.DataFrame({"old": old, "new": new}, dtype=float)
-    assert choose_difficulty(table.assign(gap=table["new"] - table["old"])) == choice

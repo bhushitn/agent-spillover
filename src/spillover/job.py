@@ -34,6 +34,14 @@ class Ticket:
 
 
 @dataclass(frozen=True)
+class Pile:
+    """One agent's workload for a day, with anything else it needs to read."""
+
+    tickets: tuple[Ticket, ...]
+    background: str = ""
+
+
+@dataclass(frozen=True)
 class Job:
     """A job, described by the three things that differ from one job to the next.
 
@@ -51,8 +59,8 @@ class Job:
     """
 
     name: str
-    draw: Callable[[np.random.Generator, str], tuple[Ticket, ...]]
-    brief: Callable[[tuple[Ticket, ...], Arm], str]
+    draw: Callable[[np.random.Generator, str], Pile]
+    brief: Callable[[Pile, Arm], str]
     clean: Callable[[str], str]
 
 

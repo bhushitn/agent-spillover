@@ -1,6 +1,6 @@
 """Turn the replies that the runner page stored into the log that the package reads.
 
-Usage: python runner/collect.py {1,2,check} exported.jsonl data/study2/replies.jsonl [--extra 1]
+Usage: python runner/collect.py {1,2,check1,check2} exported.jsonl log.jsonl [--level 1]
 
 Fails if a stored prompt differs from the one Python would have sent, so a log can only hold answers
 to the questions in this repository.
@@ -15,7 +15,6 @@ from typing import Any
 
 from spillover.briefs import EMPTY_NOTEBOOK, render_brief
 from spillover.job import NOTEBOOK_SLOT, Arm
-from spillover.refunds import refund_desk
 from spillover.runner import Reply, next_shifts, save_replies
 from spillover.studies import STUDY_1, Study, difficulty_check, study_2
 
@@ -54,32 +53,30 @@ def study_replies(study: Study, stored: Stored) -> list[Reply]:
     return ordered
 
 
-def check_replies(stored: Stored) -> list[Reply]:
+def check_replies(check: int, stored: Stored) -> list[Reply]:
     return [
         checked(
             stored[shift.shift_id],
-            refund_desk(shift.extra)
-            .brief(shift.tickets, Arm.OLD)
-            .replace(NOTEBOOK_SLOT, EMPTY_NOTEBOOK),
+            shift.job.brief(shift.pile, Arm.OLD).replace(NOTEBOOK_SLOT, EMPTY_NOTEBOOK),
             shift.model,
         )
-        for shift in difficulty_check()
+        for shift in difficulty_check(check)
         if shift.shift_id in stored
     ]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("what", choices=("1", "2", "check"))
+    parser.add_argument("what", choices=("1", "2", "check1", "check2"))
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--extra", type=int, default=1)
+    parser.add_argument("--level", type=int, default=1)
     args = parser.parse_args()
     stored = read_export(args.source)
-    if args.what == "check":
-        replies = check_replies(stored)
+    if args.what.startswith("check"):
+        replies = check_replies(int(args.what[-1]), stored)
     else:
-        replies = study_replies(STUDY_1 if args.what == "1" else study_2(args.extra), stored)
+        replies = study_replies(STUDY_1 if args.what == "1" else study_2(args.level), stored)
 
     args.target.unlink(missing_ok=True)
     save_replies(replies, args.target)

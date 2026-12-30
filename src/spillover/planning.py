@@ -11,7 +11,7 @@ import pandas as pd
 from spillover.analysis import estimate, lifts, score_table
 from spillover.backends import ScriptedClerk
 from spillover.design import make_plan
-from spillover.refunds import refund_desk
+from spillover.habits import habit_desk
 from spillover.runner import run_plan
 from spillover.studies import study_2
 
@@ -25,7 +25,7 @@ def simulate_teams(tip_value: float, teams: int) -> pd.DataFrame:
     ``tip_value`` is the share of the gap between the models that a relevant tip closes.
     """
     clerk = ScriptedClerk(old_skill=OLD_SKILL, new_skill=NEW_SKILL, tip_value=tip_value, seed=5)
-    plans = [make_plan(team, refund_desk(1), seed=777) for team in range(1, teams + 1)]
+    plans = [make_plan(team, habit_desk(1, team), seed=777) for team in range(1, teams + 1)]
     replies = [reply for plan in plans for reply in run_plan(plan, clerk, workers=1)]
     return lifts(score_table(plans, replies), by=["team"])
 

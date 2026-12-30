@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     for command in (simulate, live, report):
         command.add_argument("--study", type=int, choices=(1, 2), required=True)
-        command.add_argument("--extra", type=int, default=1, help="Study 2: items added per parcel")
+        command.add_argument("--level", type=int, default=1, help="Study 2: difficulty, 0 to 3")
         command.add_argument("--log", type=Path, required=True, help="JSON Lines file of replies")
     for command in (simulate, live):
         command.add_argument("--teams", type=int, nargs="+", help="default: all teams of the study")
@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def choose_study(args: argparse.Namespace) -> Study:
-    return STUDY_1 if args.study == 1 else study_2(args.extra)
+    return STUDY_1 if args.study == 1 else study_2(args.level)
 
 
 def main(argv: Sequence[str] | None = None) -> None:

@@ -12,9 +12,9 @@ from typing import Any
 
 from spillover.briefs import EMPTY_NOTEBOOK, brief_template
 from spillover.difficulty import GAP_AT_LEAST, NEW_AT_LEAST, OLD_AT_LEAST
+from spillover.habits import LEVELS
 from spillover.job import MAX_NOTE_LINES, NOTEBOOK_SLOT, Arm
-from spillover.refunds import refund_desk
-from spillover.studies import DIFFICULTIES, STUDY_1, Study, difficulty_check, study_2
+from spillover.studies import STUDY_1, Study, difficulty_check, study_2
 
 COMMON = {"slot": NOTEBOOK_SLOT, "empty": EMPTY_NOTEBOOK, "maxNotes": MAX_NOTE_LINES}
 Record = dict[str, Any]
@@ -40,20 +40,20 @@ def study_shifts(study: Study) -> list[Record]:
 
 
 def check_shifts() -> list[Record]:
-    """The difficulty check, laid out as one day of shifts whose notes nobody reads."""
+    """The second difficulty check, laid out as one day of shifts whose notes nobody reads."""
     return [
         {
             "id": shift.shift_id,
-            "team": shift.extra,
+            "team": shift.level,
             "model": shift.model,
             "world": "check",
             "day": 1,
             "arm": shift.arm,
             "notebook": shift.shift_id,
-            "brief": refund_desk(shift.extra).brief(shift.tickets, Arm.OLD),
+            "brief": shift.job.brief(shift.pile, Arm.OLD),
             "answers": {ticket.ticket_id: ticket.answer for ticket in shift.tickets},
         }
-        for shift in difficulty_check()
+        for shift in difficulty_check(2)
     ]
 
 
@@ -62,8 +62,8 @@ def page_data(number: int) -> Record:
     if number == 1:
         study, stages = STUDY_1, {"study": study_shifts(STUDY_1)}
     else:
-        study = study_2(DIFFICULTIES[0])
-        levels = {str(extra): study_shifts(study_2(extra)) for extra in DIFFICULTIES}
+        study = study_2(0)
+        levels = {str(level): study_shifts(study_2(level)) for level in range(len(LEVELS))}
         stages = {"check": check_shifts(), **levels}
     settings = {
         **COMMON,
@@ -72,6 +72,7 @@ def page_data(number: int) -> Record:
         "effort": study.effort,
         "rule": {"new": NEW_AT_LEAST, "old": OLD_AT_LEAST, "gap": GAP_AT_LEAST},
         "collection": "replies" if number == 1 else "study2",
+        "levels": [level.name for level in LEVELS],
     }
     # Four worlds share each prompt, so prompts are stored once and looked up by number.
     texts: dict[str, int] = {}
