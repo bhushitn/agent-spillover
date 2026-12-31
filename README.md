@@ -2,6 +2,10 @@
 
 **When AI agents share a notebook, an A/B test can miss a real improvement. In two studies it missed a third and then two thirds of the gain. Giving each version its own notebook brought the average back to within 4 points of the truth.**
 
+[![Animated replay of one team over four days. The control agent gets 3 of 9 messages right on day 1 and 4 on day 2. On day 2 the other agent writes the directory into the shared notebook. The control agent then gets 9 of 9 on days 3 and 4.](docs/assets/replay.gif)](https://bhushitn.github.io/agent-spillover/)
+
+*Study 1, team 5, one of two teams where the test ended up measuring no gain. The control agent never sees the directory itself, only what its colleague wrote in the shared notebook.* **[Open the interactive replay](https://bhushitn.github.io/agent-spillover/)** to step through all eighteen teams.
+
 ![Line chart by day for Study 2. The true effect of the better model stays between 11 and 18 points, and the test with separate notebooks between 14 and 21. The test with a shared notebook starts at 19 and reads zero from day 3.](docs/assets/study2/lift_by_day.png)
 
 *Study 2: what a better model is worth, by day. Thin lines are single teams in the test with a shared notebook.*
